@@ -1,1 +1,201 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#18232F">
+<title>CHERY MOROCCO</title>
+<style>
+:root{
+  --red:#C8202F;
+  --dark:#18232F;
+  --silver:#AEB8C2;
+  --bg:#F1F3F5;
+  --white:#FFFFFF;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--dark);
+}
+header{
+  background:linear-gradient(135deg,#18232F,#303D4B);
+  color:white;
+  padding:27px 20px;
+  border-bottom:4px solid var(--red);
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.logo{
+  width:48px;height:48px;
+  border:2px solid #C8202F;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  color:#C8202F;
+  font-weight:bold;
+  font-size:19px;
+}
+h1{font-size:23px;margin:0}
+header p{color:#CBD5E1;font-size:13px}
+main{max-width:700px;margin:auto;padding:17px}
+.card{
+  background:white;
+  border-radius:15px;
+  padding:19px;
+  margin-bottom:16px;
+  box-shadow:0 3px 12px #18232F0B;
+  border:1px solid #E5E9ED;
+}
+h2{font-size:18px;margin-top:0}
+input,select,button{
+  width:100%;
+  padding:14px;
+  margin:7px 0;
+  border-radius:9px;
+  border:1px solid #D8DEE5;
+  font-size:15px;
+  background:white;
+}
+input:focus,select:focus{
+  outline:2px solid #C8202F55;
+  border-color:var(--red);
+}
+button{
+  background:var(--red);
+  color:white;
+  border:0;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:active{opacity:.8}
+.subtitle{color:#75818D;font-size:13px}
+.section-icon{color:var(--red)}
+.item{
+  padding:13px 0;
+  border-bottom:1px solid #E9EDF0;
+}
+.item:last-child{border:0}
+footer{
+  text-align:center;
+  padding:22px;
+  color:#75818D;
+  font-size:12px;
+}
+.tag{
+  display:inline-block;
+  color:var(--red);
+  background:#FCEBED;
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:11px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">CH</div>
+    <div>
+      <h1>CHERY MOROCCO</h1>
+      <span class="tag">SPARE PARTS DIRECTORY</span>
+    </div>
+  </div>
+  <p>دليلك لقطع الغيار وموردي سيارات شيري بالمغرب</p>
+</header>
+
+<main>
+
+<section class="card">
+  <h2><span class="section-icon">⌕</span> البحث عن قطع الغيار</h2>
+  <p class="subtitle">ابحث عن القطعة أو المورد حسب المدينة والموديل</p>
+
+  <input id="search" placeholder="اسم القطعة أو المورد...">
+
+  <select id="city">
+    <option value="">جميع المدن</option>
+    <option>القنيطرة</option>
+    <option>طنجة</option>
+    <option>الرباط</option>
+    <option>الدار البيضاء</option>
+    <option>فاس</option>
+    <option>مراكش</option>
+    <option>أكادير</option>
+  </select>
+
+  <select id="model">
+    <option value="">جميع موديلات Chery</option>
+    <option>Tiggo 2</option>
+    <option>Tiggo 3</option>
+    <option>Tiggo 4</option>
+    <option>Tiggo 7</option>
+    <option>Tiggo 8</option>
+    <option>Arrizo 5</option>
+    <option>Arrizo 6</option>
+  </select>
+
+  <button onclick="searchParts()">بحث عن الموردين</button>
+</section>
+
+<section class="card">
+  <h2>🏪 دليل الموردين</h2>
+  <p class="subtitle">المحلات وموردي قطع الغيار المصادق عليهم</p>
+  <div id="results">
+    <p>مرحبا بك في CHERY MOROCCO</p>
+    <small class="subtitle">سيتم عرض الموردين بعد ربط قاعدة البيانات.</small>
+  </div>
+</section>
+
+<section class="card">
+  <h2>＋ اقتراح مورد جديد</h2>
+  <p class="subtitle">ساهم في إغناء دليل قطع الغيار بالمغرب</p>
+
+  <form onsubmit="submitSupplier(event)">
+    <input id="name" placeholder="اسم المحل أو المورد" required>
+    <input id="phone" placeholder="رقم الهاتف" required>
+    <input id="address" placeholder="العنوان" required>
+
+    <select id="supplierCity" required>
+      <option value="">اختار المدينة</option>
+      <option>القنيطرة</option>
+      <option>طنجة</option>
+      <option>الرباط</option>
+      <option>الدار البيضاء</option>
+      <option>فاس</option>
+      <option>مراكش</option>
+      <option>أكادير</option>
+    </select>
+
+    <button type="submit">إرسال اقتراح المورد</button>
+  </form>
+  <p class="subtitle">المعلومات تخضع للمراجعة والمصادقة قبل النشر.</p>
+</section>
+
+</main>
+
+<footer>
+  <strong>CHERY MOROCCO</strong>
+  <p>Community Spare Parts Directory · 2026</p>
+</footer>
+
+<script>
+function searchParts(){
+  document.getElementById('results').innerHTML =
+  '<p>سيتم تفعيل البحث بعد ربط Firebase.</p>';
+}
+function submitSupplier(e){
+  e.preventDefault();
+  alert('سيتم تفعيل إرسال الاقتراحات بعد ربط Firebase.');
+}
+</script>
+
+</body>
+</html>
