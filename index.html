@@ -373,13 +373,6 @@ $("loginBtn").addEventListener("click", async () => {
   }
 });
 
-try {
-  await getRedirectResult(auth);
-} catch (error) {
-  console.error(error);
-  alert("تعذر تسجيل الدخول بواسطة Google. تحقق من إعدادات Firebase.");
-}
-
 onAuthStateChanged(auth, async user => {
   currentUser = user;
   isAdmin = false;
