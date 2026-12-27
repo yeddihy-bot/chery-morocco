@@ -792,13 +792,23 @@ function updateAuthDisplay(user) {
   const adminArea = $("adminArea");
 
   if (authArea) {
-    authArea.innerHTML = user
-      ? `<p>${escapeHTML(user.displayName || user.email || "")}</p>`
-      : "";
+    if (user) {
+      authArea.innerHTML = `
+        <p>${escapeHTML(user.displayName || user.email || "")}</p>
+      `;
+    } else {
+      authArea.innerHTML = `
+        <button class="btn btn-dark" id="loginBtn" type="button">
+          Google · <span data-i18n="login">${T("login")}</span>
+        </button>
+      `;
+
+      $("loginBtn").addEventListener("click", login);
+    }
   }
 
   if (adminArea) {
-    adminArea.style.display = isAdmin ? "block" : "none";
+    adminArea.classList.toggle("hidden", !isAdmin);
   }
 
   if ($("adminInfo") && user && isAdmin) {
