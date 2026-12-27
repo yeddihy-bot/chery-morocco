@@ -275,7 +275,14 @@ async function loadSuppliers() {
     id:d.id, ...d.data()
   }));
 }
-
+function whatsappNumber(phone) {
+  let n = String(phone || "").replace(/\D/g, "");
+  if (n.startsWith("00")) n = n.slice(2);
+  if (n.startsWith("0")) return "212" + n.slice(1);
+  if (n.startsWith("212")) return n;
+  if (n.length === 9) return "212" + n;
+  return n;
+}
 function displaySuppliers(list) {
   const area = $("supplierResults");
   area.innerHTML = "";
@@ -295,8 +302,7 @@ function displaySuppliers(list) {
       <small>العنوان: ${escapeHTML(s.adresse)}</small><br>
       <small>الهاتف: ${escapeHTML(s.telephone)}</small><br>
       <a href="tel:${encodeURIComponent(s.telephone)}">اتصال بالمورد</a>
-      ·
-      <a href="https://wa.me/${s.telephone.replace(/\D/g,"")}" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="https://wa.me/${whatsappNumber(s.telephone)}" target="_blank" rel="noopener">WhatsApp</a>
     `;
     area.appendChild(item);
   });
