@@ -373,6 +373,8 @@ let allSuppliers = [];
 const $ = id => document.getElementById(id);
 
 const translations = {
+
+const translations = {
   ar: {
     login: "تسجيل الدخول بواسطة Google",
     logout: "تسجيل الخروج",
@@ -405,8 +407,50 @@ const translations = {
     imageError: "تعذر معالجة الصورة. جرب صورة أخرى.",
     chooseImage: "اختار صورة",
     search: "بحث",
-    all: "الكل"
+    all: "الكل",
+
+    topline: "دليل قطع غيار شيري بالمغرب",
+    navParts: "قطع الغيار",
+    navSuppliers: "الموردون",
+    heroTitle: "كل ما تحتاجه لسيارتك <span>CHERY</span>",
+    heroText: "دليل مغربي للبحث عن قطع غيار وموردي سيارات شيري.",
+    browseParts: "تصفح قطع الغيار",
+    addPart: "أضف قطعة غيار",
+    partsAvailable: "قطع الغيار المتاحة",
+    suppliersAvailable: "الموردون المسجلون",
+    modelsCovered: "موديلات شيري",
+    catalogTitle: "دليل قطع الغيار",
+    catalogSub: "ابحث عن القطعة المناسبة لسيارتك.",
+    partSearchPlaceholder: "ابحث باسم القطعة أو المرجع...",
+    allModels: "جميع الموديلات",
+    allCategories: "جميع الأصناف",
+    supplierTitle: "الموردون",
+    supplierSub: "اكتشف موردي قطع غيار شيري حسب المدينة.",
+    supplierSearchPlaceholder: "ابحث عن مورد أو محل...",
+    allCities: "جميع المدن",
+    addPartTitle: "اقترح قطعة غيار",
+    addPartSub: "ساهم في إغناء دليل قطع غيار شيري.",
+    nameAr: "الاسم بالعربية",
+    nameFr: "الاسم بالفرنسية",
+    compatibleModel: "الموديل المتوافق",
+    chooseModel: "اختر الموديل",
+    chooseCategory: "اختر الصنف",
+    partPhoto: "صورة القطعة",
+    photoHelp: "اختر صورة واضحة للقطعة.",
+    yourPhone: "رقم هاتفك",
+    yourCity: "مدينتك",
+    chooseCity: "اختر المدينة",
+    sendSuggestion: "إرسال الاقتراح",
+    addSupplierTitle: "أضف مورداً",
+    addSupplierSub: "شارك معلومات محل أو مورد قطع الغيار.",
+    shopName: "اسم المحل أو المورد",
+    adminTitle: "لوحة المسؤول",
+    adminSub: "مراجعة والمصادقة على الاقتراحات.",
+    pendingParts: "قطع الغيار المنتظرة",
+    pendingSuppliers: "الموردون المنتظرون",
+    footer: "CHERY MOROCCO - دليل قطع غيار شيري بالمغرب"
   },
+
   fr: {
     login: "Connexion avec Google",
     logout: "Déconnexion",
@@ -439,9 +483,51 @@ const translations = {
     imageError: "Impossible de traiter cette image. Essayez une autre image.",
     chooseImage: "Choisir une image",
     search: "Rechercher",
-    all: "Tout"
+    all: "Tout",
+
+    topline: "Guide des pièces détachées Chery au Maroc",
+    navParts: "Pièces détachées",
+    navSuppliers: "Fournisseurs",
+    heroTitle: "Tout pour votre voiture <span>CHERY</span>",
+    heroText: "Un guide marocain pour trouver des pièces détachées et des fournisseurs Chery.",
+    browseParts: "Voir les pièces",
+    addPart: "Ajouter une pièce",
+    partsAvailable: "Pièces disponibles",
+    suppliersAvailable: "Fournisseurs inscrits",
+    modelsCovered: "Modèles Chery",
+    catalogTitle: "Catalogue des pièces",
+    catalogSub: "Recherchez la pièce adaptée à votre véhicule.",
+    partSearchPlaceholder: "Rechercher par nom ou référence...",
+    allModels: "Tous les modèles",
+    allCategories: "Toutes les catégories",
+    supplierTitle: "Fournisseurs",
+    supplierSub: "Trouvez les fournisseurs de pièces Chery par ville.",
+    supplierSearchPlaceholder: "Rechercher un fournisseur ou magasin...",
+    allCities: "Toutes les villes",
+    addPartTitle: "Proposer une pièce",
+    addPartSub: "Contribuez à enrichir le catalogue Chery.",
+    nameAr: "Nom en arabe",
+    nameFr: "Nom en français",
+    compatibleModel: "Modèle compatible",
+    chooseModel: "Choisir un modèle",
+    chooseCategory: "Choisir une catégorie",
+    partPhoto: "Photo de la pièce",
+    photoHelp: "Choisissez une photo claire de la pièce.",
+    yourPhone: "Votre numéro de téléphone",
+    yourCity: "Votre ville",
+    chooseCity: "Choisir une ville",
+    sendSuggestion: "Envoyer la proposition",
+    addSupplierTitle: "Ajouter un fournisseur",
+    addSupplierSub: "Partagez les coordonnées d'un magasin ou fournisseur.",
+    shopName: "Nom du magasin ou fournisseur",
+    adminTitle: "Panneau administrateur",
+    adminSub: "Examiner et valider les propositions.",
+    pendingParts: "Pièces en attente",
+    pendingSuppliers: "Fournisseurs en attente",
+    footer: "CHERY MOROCCO - Guide des pièces détachées Chery au Maroc"
   }
 };
+
 
 function T(key) {
   return (translations[lang] && translations[lang][key]) || translations.ar[key] || key;
