@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#18232F">
 <title>CHERY MOROCCO</title>
+
 <style>
 :root{
   --red:#C8202F;
@@ -16,86 +17,62 @@
 }
 *{box-sizing:border-box}
 body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:var(--bg);
-  color:var(--dark);
+  margin:0;font-family:Arial,sans-serif;
+  background:var(--bg);color:var(--dark);
 }
 header{
   background:linear-gradient(135deg,#18232F,#303D4B);
-  color:white;
-  padding:27px 20px;
+  color:white;padding:27px 20px;
   border-bottom:4px solid var(--red);
 }
-.brand{
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
+.brand{display:flex;align-items:center;gap:12px}
 .logo{
-  width:48px;height:48px;
-  border:2px solid #C8202F;
-  border-radius:12px;
-  display:grid;
-  place-items:center;
-  color:#C8202F;
-  font-weight:bold;
-  font-size:19px;
+  width:48px;height:48px;border:2px solid var(--red);
+  border-radius:12px;display:grid;place-items:center;
+  color:var(--red);font-weight:bold;font-size:19px;
 }
 h1{font-size:23px;margin:0}
 header p{color:#CBD5E1;font-size:13px}
 main{max-width:700px;margin:auto;padding:17px}
 .card{
-  background:white;
-  border-radius:15px;
-  padding:19px;
-  margin-bottom:16px;
-  box-shadow:0 3px 12px #18232F0B;
+  background:white;border-radius:15px;padding:19px;
+  margin-bottom:16px;box-shadow:0 3px 12px #18232F0B;
   border:1px solid #E5E9ED;
 }
 h2{font-size:18px;margin-top:0}
 input,select,button{
-  width:100%;
-  padding:14px;
-  margin:7px 0;
-  border-radius:9px;
-  border:1px solid #D8DEE5;
-  font-size:15px;
-  background:white;
+  width:100%;padding:14px;margin:7px 0;
+  border-radius:9px;border:1px solid #D8DEE5;
+  font-size:15px;background:white;
 }
 input:focus,select:focus{
-  outline:2px solid #C8202F55;
-  border-color:var(--red);
+  outline:2px solid #C8202F55;border-color:var(--red);
 }
 button{
-  background:var(--red);
-  color:white;
-  border:0;
-  font-weight:bold;
-  cursor:pointer;
+  background:var(--red);color:white;border:0;
+  font-weight:bold;cursor:pointer;
 }
-button:active{opacity:.8}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:var(--dark)}
+button.danger{background:#777}
 .subtitle{color:#75818D;font-size:13px}
 .section-icon{color:var(--red)}
-.item{
-  padding:13px 0;
-  border-bottom:1px solid #E9EDF0;
-}
+.item{padding:13px 0;border-bottom:1px solid #E9EDF0}
 .item:last-child{border:0}
-footer{
-  text-align:center;
-  padding:22px;
-  color:#75818D;
-  font-size:12px;
-}
+footer{text-align:center;padding:22px;color:#75818D;font-size:12px}
 .tag{
-  display:inline-block;
-  color:var(--red);
-  background:#FCEBED;
-  padding:5px 10px;
-  border-radius:20px;
-  font-size:11px;
+  display:inline-block;color:var(--red);background:#FCEBED;
+  padding:5px 10px;border-radius:20px;font-size:11px;
 }
+.status{font-size:12px;color:#75818D}
+.hidden{display:none!important}
+.message{
+  padding:12px;border-radius:9px;background:#F1F3F5;
+  margin:8px 0;font-size:13px;
+}
+.actions{display:flex;gap:8px}
+.actions button{flex:1}
+small{color:#75818D}
 </style>
 </head>
 
@@ -116,76 +93,55 @@ footer{
 
 <section class="card">
   <h2><span class="section-icon">⌕</span> البحث عن قطع الغيار</h2>
-  <p class="subtitle">ابحث عن القطعة أو المورد حسب المدينة والموديل</p>
+  <p class="subtitle">ابحث عن المورد حسب الاسم أو المدينة أو الموديل</p>
 
-  <input id="search" placeholder="اسم القطعة أو المورد...">
+  <input id="search" placeholder="اسم القطعة أو المورد أو الهاتف...">
 
-  
-<select id="city">
+  <select id="city">
     <option value="">جميع المدن</option>
-    <option>القنيطرة</option>
-    <option>طنجة</option>
-    <option>تطوان</option>
-    <option>الحسيمة</option>
-    <option>العرائش</option>
-    <option>شفشاون</option>
-    <option>الرباط</option>
-    <option>سلا</option>
-    <option>تمارة</option>
-    <option>الخميسات</option>
-    <option>الدار البيضاء</option>
-    <option>المحمدية</option>
-    <option>بنسليمان</option>
-    <option>الجديدة</option>
-    <option>سطات</option>
-    <option>فاس</option>
-    <option>مكناس</option>
-    <option>تازة</option>
-    <option>إفران</option>
-    <option>مراكش</option>
-    <option>آسفي</option>
-    <option>الصويرة</option>
-    <option>قلعة السراغنة</option>
-    <option>أكادير</option>
-    <option>إنزكان</option>
-    <option>تارودانت</option>
-    <option>تيزنيت</option>
-    <option>كلميم</option>
-    <option>العيون</option>
-    <option>الداخلة</option>
-    <option>وجدة</option>
-    <option>الناظور</option>
-    <option>بركان</option>
-    <option>تاوريرت</option>
-    <option>بني ملال</option>
-    <option>خريبكة</option>
-    <option>الفقيه بن صالح</option>
-    <option>خنيفرة</option>
-    <option>الرشيدية</option>
-    <option>ورزازات</option>
+    <option>القنيطرة</option><option>طنجة</option>
+    <option>تطوان</option><option>الحسيمة</option>
+    <option>العرائش</option><option>شفشاون</option>
+    <option>الرباط</option><option>سلا</option>
+    <option>تمارة</option><option>الخميسات</option>
+    <option>الدار البيضاء</option><option>المحمدية</option>
+    <option>بنسليمان</option><option>الجديدة</option>
+    <option>سطات</option><option>فاس</option>
+    <option>مكناس</option><option>تازة</option>
+    <option>إفران</option><option>مراكش</option>
+    <option>آسفي</option><option>الصويرة</option>
+    <option>قلعة السراغنة</option><option>أكادير</option>
+    <option>إنزكان</option><option>تارودانت</option>
+    <option>تيزنيت</option><option>كلميم</option>
+    <option>العيون</option><option>الداخلة</option>
+    <option>وجدة</option><option>الناظور</option>
+    <option>بركان</option><option>تاوريرت</option>
+    <option>بني ملال</option><option>خريبكة</option>
+    <option>الفقيه بن صالح</option><option>خنيفرة</option>
+    <option>الرشيدية</option><option>ورزازات</option>
   </select>
-
 
   <select id="model">
     <option value="">جميع موديلات Chery</option>
-    <option>Tiggo 2</option>
-    <option>Tiggo 3</option>
-    <option>Tiggo 4</option>
-    <option>Tiggo 7</option>
-    <option>Tiggo 8</option>
-    <option>Arrizo 5</option>
-    <option>Arrizo 6</option>
+    <option>Tiggo 2</option><option>Tiggo 3</option>
+    <option>Tiggo 4</option><option>Tiggo 4 Pro</option>
+    <option>Tiggo 7</option><option>Tiggo 8</option>
+    <option>Arrizo 5</option><option>Arrizo 6</option>
+    <option>Autres</option>
   </select>
 
-  <button onclick="searchParts()">بحث عن الموردين</button>
+  <button id="searchBtn">بحث عن الموردين</button>
+  <div id="results" class="message">
+    مرحبا بك في CHERY MOROCCO
+    <br><small>اضغط على بحث لعرض الموردين المصادق عليهم.</small>
+  </div>
 </section>
 
 <section class="card">
   <h2>🏪 دليل الموردين</h2>
-  <p class="subtitle">المحلات وموردي قطع الغيار المصادق عليهم</p>
-  <div id="results">
-    <p>مرحبا بك في CHERY MOROCCO</p>
-    <small class="subtitle">سيتم عرض الموردين بعد ربط قاعدة البيانات.</small>
+  <p class="subtitle">الموردون والمحلات المصادق عليهم</p>
+  <div id="supplierResults">
+    <p class="subtitle">اضغط على بحث لعرض النتائج.</p>
   </div>
 </section>
 
@@ -193,25 +149,65 @@ footer{
   <h2>＋ اقتراح مورد جديد</h2>
   <p class="subtitle">ساهم في إغناء دليل قطع الغيار بالمغرب</p>
 
-  <form onsubmit="submitSupplier(event)">
-    <input id="name" placeholder="اسم المحل أو المورد" required>
-    <input id="phone" placeholder="رقم الهاتف" required>
-    <input id="address" placeholder="العنوان" required>
+  <form id="supplierForm">
+    <input id="name" placeholder="اسم المحل أو المورد" maxlength="100" required>
+    <input id="phone" type="tel" placeholder="رقم الهاتف" maxlength="20" required>
+    <input id="address" placeholder="العنوان" maxlength="200" required>
 
     <select id="supplierCity" required>
       <option value="">اختار المدينة</option>
-      <option>القنيطرة</option>
-      <option>طنجة</option>
-      <option>الرباط</option>
-      <option>الدار البيضاء</option>
-      <option>فاس</option>
-      <option>مراكش</option>
-      <option>أكادير</option>
+      <option>القنيطرة</option><option>طنجة</option>
+      <option>تطوان</option><option>الحسيمة</option>
+      <option>العرائش</option><option>شفشاون</option>
+      <option>الرباط</option><option>سلا</option>
+      <option>تمارة</option><option>الخميسات</option>
+      <option>الدار البيضاء</option><option>المحمدية</option>
+      <option>بنسليمان</option><option>الجديدة</option>
+      <option>سطات</option><option>فاس</option>
+      <option>مكناس</option><option>تازة</option>
+      <option>إفران</option><option>مراكش</option>
+      <option>آسفي</option><option>الصويرة</option>
+      <option>قلعة السراغنة</option><option>أكادير</option>
+      <option>إنزكان</option><option>تارودانت</option>
+      <option>تيزنيت</option><option>كلميم</option>
+      <option>العيون</option><option>الداخلة</option>
+      <option>وجدة</option><option>الناظور</option>
+      <option>بركان</option><option>تاوريرت</option>
+      <option>بني ملال</option><option>خريبكة</option>
+      <option>الفقيه بن صالح</option><option>خنيفرة</option>
+      <option>الرشيدية</option><option>ورزازات</option>
     </select>
 
-    <button type="submit">إرسال اقتراح المورد</button>
+    <select id="supplierModel">
+      <option value="">جميع موديلات شيري</option>
+      <option>Tiggo 2</option><option>Tiggo 3</option>
+      <option>Tiggo 4</option><option>Tiggo 4 Pro</option>
+      <option>Tiggo 7</option><option>Tiggo 8</option>
+      <option>Arrizo 5</option><option>Arrizo 6</option>
+      <option>Autres</option>
+    </select>
+
+    <button id="submitBtn" type="submit">إرسال اقتراح المورد</button>
   </form>
-  <p class="subtitle">المعلومات تخضع للمراجعة والمصادقة قبل النشر.</p>
+
+  <p class="subtitle">
+    المعلومات تخضع للمراجعة والمصادقة قبل النشر.
+  </p>
+  <div id="formMessage"></div>
+</section>
+
+<section class="card">
+  <h2>🔐 فضاء المسؤولين</h2>
+  <p class="subtitle">خاص بإدارة ومراجعة اقتراحات الموردين</p>
+  <div id="authArea">
+    <button id="loginBtn" class="secondary">تسجيل الدخول بواسطة Google</button>
+  </div>
+  <div id="adminArea" class="hidden">
+    <p id="adminInfo" class="subtitle"></p>
+    <button id="pendingBtn">عرض الاقتراحات المنتظرة</button>
+    <div id="pendingResults"></div>
+    <button id="logoutBtn" class="secondary">تسجيل الخروج</button>
+  </div>
 </section>
 
 </main>
@@ -221,15 +217,282 @@ footer{
   <p>Community Spare Parts Directory · 2026</p>
 </footer>
 
-<script>
-function searchParts(){
-  document.getElementById('results').innerHTML =
-  '<p>سيتم تفعيل البحث بعد ربط Firebase.</p>';
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+  getAuth, GoogleAuthProvider, signInWithRedirect,
+  getRedirectResult, onAuthStateChanged, signOut
+} from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+  getFirestore, collection, addDoc, getDocs,
+  query, where, doc, getDoc, updateDoc
+} from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyCX4iT1PpuzyYnxnbXSB27ZNZDHXKgByhw",
+  authDomain: "chery-morocco.firebaseapp.com",
+  projectId: "chery-morocco",
+  storageBucket: "chery-morocco.firebasestorage.app",
+  messagingSenderId: "655273837192",
+  appId: "1:655273837192:web:5011a04d1ff25a81c0153d",
+  measurementId: "G-E09NJSXF5Q"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+
+let currentUser = null;
+let isAdmin = false;
+let suppliers = [];
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[char]);
 }
-function submitSupplier(e){
-  e.preventDefault();
-  alert('سيتم تفعيل إرسال الاقتراحات بعد ربط Firebase.');
+
+function showMessage(id, message) {
+  $(id).textContent = message;
 }
+
+async function loadSuppliers() {
+  const q = query(
+    collection(db, "fournisseurs"),
+    where("statut", "==", "accepte")
+  );
+  const snapshot = await getDocs(q);
+  suppliers = snapshot.docs.map(d => ({
+    id:d.id, ...d.data()
+  }));
+}
+
+function displaySuppliers(list) {
+  const area = $("supplierResults");
+  area.innerHTML = "";
+
+  if (!list.length) {
+    area.textContent = "لا توجد نتائج مطابقة حالياً.";
+    return;
+  }
+
+  list.forEach(s => {
+    const item = document.createElement("div");
+    item.className = "item";
+    item.innerHTML = `
+      <strong>${escapeHTML(s.nom)}</strong><br>
+      <small>📍 ${escapeHTML(s.ville)}</small><br>
+      <small>🚗 ${escapeHTML(s.modele || "جميع الموديلات")}</small><br>
+      <small>العنوان: ${escapeHTML(s.adresse)}</small><br>
+      <small>الهاتف: ${escapeHTML(s.telephone)}</small><br>
+      <a href="tel:${encodeURIComponent(s.telephone)}">اتصال بالمورد</a>
+      ·
+      <a href="https://wa.me/${s.telephone.replace(/\D/g,"")}" target="_blank" rel="noopener">WhatsApp</a>
+    `;
+    area.appendChild(item);
+  });
+}
+
+$("searchBtn").addEventListener("click", async () => {
+  showMessage("results","جاري البحث...");
+  try {
+    await loadSuppliers();
+
+    const term = $("search").value.trim().toLowerCase();
+    const city = $("city").value;
+    const model = $("model").value;
+
+    const filtered = suppliers.filter(s => {
+      const text = [
+        s.nom,s.telephone,s.adresse,s.ville,s.modele
+      ].join(" ").toLowerCase();
+
+      return (!term || text.includes(term))
+        && (!city || s.ville === city)
+        && (!model || !s.modele || s.modele === model
+            || s.modele === "Autres");
+    });
+
+    showMessage("results",`عدد النتائج: ${filtered.length}`);
+    displaySuppliers(filtered);
+  } catch (error) {
+    console.error(error);
+    showMessage("results","وقع خطأ أثناء البحث. تحقق من اتصال Firebase.");
+  }
+});
+
+$("supplierForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = $("submitBtn");
+  button.disabled = true;
+  showMessage("formMessage","جاري إرسال الاقتراح...");
+
+  try {
+    await addDoc(collection(db,"fournisseurs"),{
+      nom:$("name").value.trim(),
+      telephone:$("phone").value.trim(),
+      adresse:$("address").value.trim(),
+      ville:$("supplierCity").value,
+      modele:$("supplierModel").value,
+      statut:"en_attente",
+      dateCreation:new Date().toISOString()
+    });
+
+    $("supplierForm").reset();
+    showMessage(
+      "formMessage",
+      "تم إرسال اقتراحك بنجاح. سيظهر بعد مراجعة المسؤول والمصادقة عليه."
+    );
+  } catch (error) {
+    console.error(error);
+    showMessage(
+      "formMessage",
+      "تعذر إرسال الاقتراح. المرجو المحاولة لاحقاً."
+    );
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("loginBtn").addEventListener("click", async () => {
+  try {
+    await signInWithRedirect(auth,provider);
+  } catch (error) {
+    console.error(error);
+    alert("تعذر تسجيل الدخول. حاول مرة أخرى.");
+  }
+});
+
+try {
+  await getRedirectResult(auth);
+} catch (error) {
+  console.error(error);
+  alert("تعذر تسجيل الدخول بواسطة Google. تحقق من إعدادات Firebase.");
+}
+
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+  isAdmin = false;
+
+  if (!user) {
+    $("authArea").classList.remove("hidden");
+    $("adminArea").classList.add("hidden");
+    return;
+  }
+
+  $("authArea").classList.add("hidden");
+  $("adminArea").classList.remove("hidden");
+  $("adminInfo").textContent = "تم تسجيل الدخول: " + user.email;
+
+  try {
+    const adminRef = doc(db,"admins",user.uid);
+    const adminSnap = await getDoc(adminRef);
+
+    if (adminSnap.exists() && adminSnap.data().role === "admin") {
+      isAdmin = true;
+      $("adminInfo").textContent =
+        "مرحباً بالمسؤول: " + user.email;
+      $("pendingBtn").classList.remove("hidden");
+    } else {
+      $("adminInfo").textContent =
+        "تم تسجيل الدخول، لكن هذا الحساب ليس مسؤولاً معتمداً.";
+      $("pendingBtn").classList.add("hidden");
+    }
+  } catch (error) {
+    console.error(error);
+    $("adminInfo").textContent =
+      "تعذر التحقق من صلاحيات الحساب.";
+    $("pendingBtn").classList.add("hidden");
+  }
+});
+
+$("pendingBtn").addEventListener("click", async () => {
+  if (!isAdmin) return;
+
+  const area = $("pendingResults");
+  area.textContent = "جاري تحميل الاقتراحات...";
+
+  try {
+    const snapshot = await getDocs(collection(db,"fournisseurs"));
+    const pending = snapshot.docs
+      .map(d => ({id:d.id,...d.data()}))
+      .filter(s => s.statut === "en_attente");
+
+    area.innerHTML = "";
+
+    if (!pending.length) {
+      area.textContent = "لا توجد اقتراحات منتظرة.";
+      return;
+    }
+
+    pending.forEach(s => {
+      const item = document.createElement("div");
+      item.className = "item";
+      item.innerHTML = `
+        <strong>${escapeHTML(s.nom)}</strong><br>
+        <small>المدينة: ${escapeHTML(s.ville)}</small><br>
+        <small>الهاتف: ${escapeHTML(s.telephone)}</small><br>
+        <small>العنوان: ${escapeHTML(s.adresse)}</small><br>
+        <small>الموديل: ${escapeHTML(s.modele || "غير محدد")}</small>
+        <div class="actions">
+          <button data-id="${escapeHTML(s.id)}" data-action="accept">قبول</button>
+          <button class="danger" data-id="${escapeHTML(s.id)}" data-action="reject">رفض</button>
+        </div>
+      `;
+      area.appendChild(item);
+    });
+
+  } catch (error) {
+    console.error(error);
+    area.textContent = "تعذر تحميل الاقتراحات. تحقق من الصلاحيات.";
+  }
+});
+
+$("pendingResults").addEventListener("click", async event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button || !isAdmin) return;
+
+  const id = button.dataset.id;
+  const action = button.dataset.action;
+  button.disabled = true;
+
+  try {
+    await updateDoc(doc(db,"fournisseurs",id),{
+      statut: action === "accept" ? "accepte" : "refuse"
+    });
+
+    button.closest(".item").remove();
+
+    if (!$("pendingResults").querySelector(".item")) {
+      $("pendingResults").textContent =
+        "تمت معالجة الاقتراحات المعروضة.";
+    }
+  } catch (error) {
+    console.error(error);
+    alert("تعذر تحديث حالة المورد.");
+    button.disabled = false;
+  }
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+  } catch (error) {
+    console.error(error);
+    alert("تعذر تسجيل الخروج.");
+  }
+});
 </script>
 
 </body>
