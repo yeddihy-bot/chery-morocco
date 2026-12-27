@@ -4,494 +4,460 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#18232F">
-<title>CHERY MOROCCO</title>
-
+<meta name="description" content="CHERY MOROCCO - دليل قطع غيار وموردي سيارات شيري بالمغرب">
+<title>CHERY MOROCCO | قطع الغيار</title>
 <style>
-:root{
-  --red:#C8202F;
-  --dark:#18232F;
-  --silver:#AEB8C2;
-  --bg:#F1F3F5;
-  --white:#FFFFFF;
-}
+:root{--red:#c8202f;--red2:#a81725;--dark:#18232f;--dark2:#263544;--silver:#aeb8c2;--bg:#f3f5f7;--white:#ff
+f;--muted:#687684;--line:#e4e9ee;--green:#168653;--shadow:0 12px 35px rgba(24,35,47,.08)}
 *{box-sizing:border-box}
-body{
-  margin:0;font-family:Arial,sans-serif;
-  background:var(--bg);color:var(--dark);
-}
-header{
-  background:linear-gradient(135deg,#18232F,#303D4B);
-  color:white;padding:27px 20px;
-  border-bottom:4px solid var(--red);
-}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{
-  width:48px;height:48px;border:2px solid var(--red);
-  border-radius:12px;display:grid;place-items:center;
-  color:var(--red);font-weight:bold;font-size:19px;
-}
-h1{font-size:23px;margin:0}
-header p{color:#CBD5E1;font-size:13px}
-main{max-width:700px;margin:auto;padding:17px}
-.card{
-  background:white;border-radius:15px;padding:19px;
-  margin-bottom:16px;box-shadow:0 3px 12px #18232F0B;
-  border:1px solid #E5E9ED;
-}
-h2{font-size:18px;margin-top:0}
-input,select,button{
-  width:100%;padding:14px;margin:7px 0;
-  border-radius:9px;border:1px solid #D8DEE5;
-  font-size:15px;background:white;
-}
-input:focus,select:focus{
-  outline:2px solid #C8202F55;border-color:var(--red);
-}
-button{
-  background:var(--red);color:white;border:0;
-  font-weight:bold;cursor:pointer;
-}
-button:disabled{opacity:.5;cursor:not-allowed}
-button.secondary{background:var(--dark)}
-button.danger{background:#777}
-.subtitle{color:#75818D;font-size:13px}
-.section-icon{color:var(--red)}
-.item{padding:13px 0;border-bottom:1px solid #E9EDF0}
-.item:last-child{border:0}
-footer{text-align:center;padding:22px;color:#75818D;font-size:12px}
-.tag{
-  display:inline-block;color:var(--red);background:#FCEBED;
-  padding:5px 10px;border-radius:20px;font-size:11px;
-}
-.status{font-size:12px;color:#75818D}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Arial,"Noto Sans Arabic",sans-serif;background:var(--bg);color:var(--dark);line-height:1.55}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.topbar{background:#101923;color:#dce3e9;padding:8px 4%;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{background:linear-gradient(125deg,#14202b 0%,#263746 62%,#18232f 100%);color:#fff;padding:18px 4% 34px;border-bottom:4px solid var(--red);position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:340px;height:340px;border:1px solid #ffffff12;border-radius:50%;inset:auto -100px -230px auto;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff05}
+.nav{max-width:1180px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;position:relative;z-index:1}
+.brand{display:flex;align-items:cent
+er;gap:12px}
+.logo{width:48px;height:48px;border:2px solid var(--red);border-radius:14px;display:grid;place-items:center;color:#fff;font-size:20px;font-weight:900;background:#ffffff0b}
+.brand h1{font-size:20px;letter-spacing:1px;margin:0}
+.brand small{display:block;color:#b8c4ce;font-size:10px;letter-spacing:2px}
+.nav-actions{display:flex;align-items:center;gap:8px}
+.lang-btn,.nav-link{border:1px solid #ffffff35;background:#ffffff0b;color:#fff;border-radius:10px;padding:9px 13px;text-decoration:none;font-weight:bold;font-size:13px}
+.hero{max-width:1180px;margin:42px auto 0;position:relative;z-index:1;display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:24px}
+.hero h2{font-size:clamp(28px,5vw,48px);line-height:1.2;margin:0 0 14px}
+.hero h2 span{color:#ff6470}
+.hero p{color:#c7d0d8;max-width:620px;margin:0 0 22px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:11px;padding:12px 
+18px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
+.btn-primary{background:var(--red);color:#fff}
+.btn-primary:hover{background:var(--red2)}
+.btn-light{background:#fff;color:var(--dark)}
+.btn-dark{background:var(--dark);color:#fff}
+.btn-outline{background:transparent;border:1px solid 
+var(--line);color:var(--dark)}
+.hero-art{min-height:210px;border:1px solid #ffffff24;border-radius:24px;background:linear-gradient(145deg,#ffffff12,#ffffff04);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.hero-art strong{font-size:clamp(36px,7vw,70px);letter-spacing:4px;color:#ffffff18}
+.hero-art .orbit{position:absolute;width:180px;height:180px;border:1px solid #ffffff25;border-radius:50%}
+.hero-art .orbit:before,.hero-art 
+.orbit:after{content:"";position:absolute;border:1px solid #ffffff22;border-radius:50%;inset:18px}
+.hero-art .orbit:after{inset:40px}
+main{max-width:1180px;margin:-18px auto 0;padding:0 18px 36px;position:relative;z-index:2}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px 17px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:22px;color:var(--red)}
+.stat 
+span{font-size:12px;color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:var(--shadow)}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.panel h2{font-size:20px;margin:0 0 4px}
+.sub{font-size:13px;color:var(--muted);margin:0}
+.search-grid{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px}
+.field{width:100%;border:1px solid 
+#dbe1e7;background:#fff;padding:12px 13px;border-radius:10px;min-width:0;color:var(--dark)}
+.field:focus{outline:2px solid #c8202f30;border-color:var(--red)}
+textarea.field{min-height:90px;resize:vertical}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tab{padding:9px 15px;border:1px solid var(--line);background:#fff;border-radius:999px;color:var(--dark);font-weight:bold}
+.tab.active{background:var(--dark);border-color:var(--dark);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.product,.supplier{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#fff;min-width:0}
+.product-img{height:175px;background:#f0f2f4;display:grid;place-items:center;overflow:hidden}
+.product-img img{width:100%;height:100%;object-fit:cover}
+.no-img{color:#9aa5af;font-size:13px}
+.product-body,.supplier-body{padding:14px}
+.product h3,.supplier 
+h3{font-size:16px;margin:0 0 7px}
+.meta{font-size:12px;color:var(--muted);margin:4px 0}
+.pill{display:inline-block;padding:4px 9px;border-radius:99px;background:#fcebed;color:var(--red);font-size:11px;font-weight:bold;margin:2px}
+.product-actions,.supplier-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.product-actions .btn,.supplier-actions .btn{padding:9px 11px;font-size:12px;flex:1}
+.empty,.notice{background:#f5f7f9;border-radius:12px;padding:16px;color:var(--muted);font-size:13px;text-align:center}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid .full{grid-column:1/-1}
+label{font-size:12px;font-weight:bold;color:#52606d;display:block;margin:0 0 5px}
+.form-field{min-width:0}
+.form-field input,.form-field select,.form-field textarea{width:100%}
+.help{font-size:11px;color:var(--muted);margin-top:5px}
+.admin-box{background:#f8f9fb;border:1px dashed #cbd3db;border-radius:14px;padding:15px}
+.admin-item{padding:13px 0;border-bottom:1px solid 
+var(--line)}
+.admin-item:last-child{border-bottom:0}
+.admin-actions{display:flex;gap:8px;margin-top:8px}
+.admin-actions button{flex:1}
 .hidden{display:none!important}
-.message{
-  padding:12px;border-radius:9px;background:#F1F3F5;
-  margin:8px 0;font-size:13px;
-}
-.actions{display:flex;gap:8px}
-.actions button{flex:1}
-small{color:#75818D}
+.message{padding:11px 13px;border-radius:10px;background:#eef2f5;margin-top:10px;font-size:13px}
+.message.ok{background:#e8f6ef;color:#126b42}
+.message.err{background:#fff0f0;color:#a81725}
+footer{background:var(--dark);color:#cbd3da;text-align:center;padding:25px 
+15px;font-size:12px}
+footer b{color:#fff}
+.small-note{font-size:11px;color:var(--muted)}
+@media(max-width:800px){.hero{grid-template-columns:1fr;margin-top:30px}.hero-art{min-height:145px}.search-grid{grid-template-columns:1fr 1fr}.search-grid .wide{grid-column:1/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){header{padding:14px 16px 28px}.brand h1{font-size:17px}.logo{width:42px;height:42px}.nav-link{display:none}.hero{margin-top
+:25px}.hero h2{font-size:31px}.hero-art{display:none}main{padding:0 12px 25px}.stats{gap:7px}.stat{padding:11px}.stat b{font-size:18px}.stat span{font-size:10px}.panel{padding:15px;margin:12px 0;border-radius:15px}.panel h2{font-size:18px}.grid{grid-template-columns:1fr 1fr;gap:9px}.product-img{height:125px}.product-body,.supplier-body{padding:10px}.product h3,.supplier h3{font-size:14px}.meta{font-size:11px}.product-actions{gap:5px}.product-actions 
+.btn{font-size:11px;padding:8px 5px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.search-grid{grid-template-columns:1fr}.search-grid .wide{grid-column:auto}.lang-btn{padding:8px 10px}}
 </style>
 </head>
-
 <body>
-
+<div class="topbar"><span data-i18n="topline">منصة مستقلة لمجتمع ملاك سيارات شيري بالمغرب</span><span>MAROC • CHERY COMMUNITY</span></div>
 <header>
-  <div class="brand">
-    <div class="logo">CH</div>
+  <div class="nav">
+    <div class="brand"><div 
+class="logo">CH</div><div><h1>CHERY MOROCCO</h1><small>PARTS • SUPPLIERS • COMMUNITY</small></div></div>
+    <div class="nav-actions"><a class="nav-link" href="#catalog" data-i18n="navParts">قطع الغيار</a><a class="nav-link" href="#suppliers" data-i18n="navSuppliers">الموردون</a><button class="lang-btn" id="langBtn" type="button">FR</button></div>
+  </div>
+  <div class="hero">
     <div>
-      <h1>CHERY MOROCCO</h1>
-      <span class="tag">SPARE PARTS DIRECTORY</span>
+      <h2 data-i18n-html="heroTitle">كل ما تحتاجه لسيارتك <span>Chery</span> في مكان 
+واحد</h2>
+      <p data-i18n="heroText">اكتشف قطع الغيار، ابحث عن الموردين حسب المدينة والموديل، وساهم في إغناء الدليل.</p>
+      <div class="hero-actions"><a href="#catalog" class="btn btn-primary" data-i18n="browseParts">اكتشف قطع الغيار</a><a href="#addPart" class="btn btn-light" data-i18n="addPart">أضف قطعة</a></div>
     </div>
+    <div class="hero-art"><div class="orbit"></div><strong>CHERY</strong></div>
   </div>
-  <p>دليلك لقطع الغيار وموردي سيارات شيري بالمغرب</p>
 </header>
-
 <main>
+  <section 
+class="stats">
+    <div class="stat"><b id="partsCount">—</b><span data-i18n="partsAvailable">قطع منشورة</span></div>
+    <div class="stat"><b id="suppliersCount">—</b><span data-i18n="suppliersAvailable">موردون مصادق عليهم</span></div>
+    <div class="stat"><b>12+</b><span data-i18n="modelsCovered">موديلات شيري</span></div>
+  </section>
 
-<section class="card">
-  <h2><span class="section-icon">⌕</span> البحث عن قطع الغيار</h2>
-  <p class="subtitle">ابحث عن المورد حسب الاسم أو المدينة أو الموديل</p>
+  <section class="panel" id="catalog">
+    <div 
+class="panel-head"><div><h2 data-i18n="catalogTitle">كتالوج قطع الغيار</h2><p class="sub" data-i18n="catalogSub">ابحث عن القطعة بالاسم أو المرجع أو الموديل.</p></div><span class="pill">SPARE PARTS</span></div>
+    <div class="search-grid">
+      <input class="field wide" id="partSearch" data-i18n-placeholder="partSearchPlaceholder" placeholder="اسم القطعة أو المرجع...">
+      <select class="field" id="partModel"><option value="" data-i18n="allModels">جميع الموديلات</option><option>Tiggo 2</option><option>Tiggo 3</option><option>Tiggo 4</option><option>Tiggo 4 
+Pro</option><option>Tiggo 7</option><option>Tiggo 8</option><option>Arrizo 5</option><option>Arrizo 6</option><option>Autres</option></select>
+      <select class="field" id="partCategory"><option value="" data-i18n="allCategories">جميع الأصناف</option><option value="Freinage">Freinage / الفرامل</option><option value="Filtration">Filtration / الفلاتر</option><option value="Carrosserie">Carrosserie / الهيكل</option><option value="Éclairage">Éclairage / الإنارة</option><option value="Moteur">Moteur / 
+المحرك</option><option value="Suspension">Suspension / التعليق</option><option value="Électricité">Électricité / الكهرباء</option><option value="Autres">Autres / أخرى</option></select>
+      <button class="btn btn-primary" id="searchPartsBtn" data-i18n="search">بحث</button>
+    </div>
+    <div id="partsResults" class="grid" style="margin-top:15px"><div class="empty" style="grid-column:1/-1" data-i18n="loading">جاري تحميل البيانات...</div></div>
+  </section>
 
-  <input id="search" placeholder="اسم القطعة أو المورد أو الهاتف...">
+  <section class="panel" id="suppliers">
+    <div class="panel-head"><div><h2 data-i18n="supplierTitle">دليل الموردين والمحلات</h2><p class="sub" data-i18n="supplierSub">تواصل مباشرة مع الموردين المصادق عليهم.</p></div><span class="pill">SUPPLIERS</span></div>
+    <div class="search-grid">
+      <input class="field wide" id="supplierSearch" data-i18n-placeholder="supplierSearchPlaceholder" placeholder="اسم المورد أو الهاتف أو العنوان...">
+      <select class="field" id="supplierCity"><option 
+value="" data-i18n="allCities">جميع المدن</option></select>
+      <select class="field" id="supplierModel"><option value="" data-i18n="allModels">جميع الموديلات</option><option>Tiggo 2</option><option>Tiggo 3</option><option>Tiggo 4</option><option>Tiggo 4 Pro</option><option>Tiggo 7</option><option>Tiggo 8</option><option>Arrizo 5</option><option>Arrizo 6</option><option>Autres</option></select>
+      <button class="btn btn-primary" id="searchSuppliersBtn" 
+data-i18n="search">بحث</button>
+    </div>
+    <div id="supplierResults" class="grid" style="margin-top:15px"><div class="empty" style="grid-column:1/-1" data-i18n="loading">جاري تحميل البيانات...</div></div>
+  </section>
 
-  <select id="city">
-    <option value="">جميع المدن</option>
-    <option>القنيطرة</option><option>طنجة</option>
-    <option>تطوان</option><option>الحسيمة</option>
-    <option>العرائش</option><option>شفشاون</option>
-    <option>الرباط</option><option>سلا</option>
-    <option>تمارة</option><option>الخميسات</option>
-    <option>الدار البيضاء</option><option>المحمدية</option>
-    <option>بنسليمان</option><option>الجديدة</option>
-    <option>سطات</option><option>فاس</option>
-    <option>مكناس</option><option>تازة</option>
-    <option>إفران</option><option>مراكش</option>
-    <option>آسفي</option><option>الصويرة</option>
-    <option>قلعة السراغنة</option><option>أكادير</option>
-    <option>إنزكان</option><option>تارودانت</option>
-    <option>تيزنيت</option><option>كلميم</option>
-    <option>العيون</option><option>الداخلة</option>
-    <option>وجدة</option><option>الناظور</option>
-    <option>بركان</option><option>تاوريرت</option>
-    <option>بني ملال</option><option>خريبكة</option>
-    <option>الفقيه بن صالح</option><option>خنيفرة</option>
-    <option>الرشيدية</option><option>ورزازات</option>
-  </select>
+  <section class="panel" id="addPart">
+    <div class="panel-head"><div><h2 data-i18n="addPartTitle">اقترح قطعة غيار جديدة</h2><p class="sub" data-i18n="addPartSub">أضف صورة ومعلومات القطعة، وستظهر بعد مصادقة المسؤول.</p></div><span 
+class="pill">CONTRIBUTE</span></div>
+    <form id="partForm">
+      <div class="form-grid">
+        <div class="form-field"><label for="partNameAr" data-i18n="nameAr">اسم القطعة بالعربية</label><input class="field" id="partNameAr" maxlength="100" placeholder="مثال: مصباح أمامي"></div>
+        <div class="form-field"><label for="partNameFr" data-i18n="nameFr">Nom de la pièce (français)</label><input class="field" id="partNameFr" maxlength="100" placeholder="Ex: Phare avant"></div>
+        <div class="form-field"><label 
+for="partReference" data-i18n="reference">المرجع / Référence</label><input class="field" id="partReference" maxlength="80" required></div>
+        <div class="form-field"><label for="partFormModel" data-i18n="compatibleModel">الموديل المتوافق</label><select class="field" id="partFormModel" required><option value="" data-i18n="chooseModel">اختر الموديل</option><option>Tiggo 2</option><option>Tiggo 3</option><option>Tiggo 4</option><option>Tiggo 4 Pro</option><option>Tiggo 7</option><option>Tiggo 8</option><option>Arrizo 
+5</option><option>Arrizo 6</option><option>Autres</option></select></div>
+        <div class="form-field"><label for="partFormCategory" data-i18n="category">الصنف</label><select class="field" id="partFormCategory" required><option value="" data-i18n="chooseCategory">اختر الصنف</option><option>Freinage</option><option>Filtration</option><option>Carrosserie</option><option>Éclairage</option><option>Moteur</option><option>Suspension</option><option>Électricité</option><option>Autres</option></select></
+div>
+        <div class="form-field"><label for="partPhoto" data-i18n="partPhoto">صورة القطعة</label><input class="field" id="partPhoto" type="file" accept="image/*"><div class="help" data-i18n="photoHelp">صورة واضحة، سيتم ضغطها تلقائياً قبل الحفظ.</div></div>
+        <div class="form-field full"><label for="partDescription" data-i18n="description">وصف إضافي (اختياري)</label><textarea class="field" id="partDescription" maxlength="500"></textarea></div>
+        <div class="form-field"><label for="partSubmitter" data-i18n="yourPhone">رقم هاتفك للتواصل 
+(اختياري)</label><input class="field" id="partSubmitter" type="tel" maxlength="20"></div>
+        <div class="form-field"><label for="partSubmitCity" data-i18n="yourCity">مدينتك (اختياري)</label><select class="field" id="partSubmitCity"><option value="" data-i18n="chooseCity">اختر المدينة</option></select></div>
+      </div>
+      <button class="btn btn-primary" id="partSubmitBtn" type="submit" style="margin-top:13px" data-i18n="sendSuggestion">إرسال الاقتراح</button><div id="partMessage" 
+aria-live="polite"></div>
+    </form>
+  </section>
 
-  <select id="model">
-    <option value="">جميع موديلات Chery</option>
-    <option>Tiggo 2</option><option>Tiggo 3</option>
-    <option>Tiggo 4</option><option>Tiggo 4 Pro</option>
-    <option>Tiggo 7</option><option>Tiggo 8</option>
-    <option>Arrizo 5</option><option>Arrizo 6</option>
-    <option>Autres</option>
-  </select>
+  <section class="panel" id="addSupplier">
+    <div class="panel-head"><div><h2 data-i18n="addSupplierTitle">اقترح مورداً أو محلاً</h2><p class="sub" data-i18n="addSupplierSub">ساعد السائقين في العثور على قطع الغيار في مدنهم.</p></div><span class="pill">ADD SUPPLIER</span></div>
+    <form id="supplierForm">
+      <div class="form-grid">
+        <div class="form-field"><label for="supplierName" data-i18n="shopName">اسم المحل أو 
+المورد</label><input class="field" id="supplierName" maxlength="100" required></div>
+        <div class="form-field"><label for="supplierPhone" data-i18n="phone">رقم الهاتف</label><input class="field" id="supplierPhone" type="tel" maxlength="20" required></div>
+        <div class="form-field"><label for="supplierAddress" data-i18n="address">العنوان</label><input class="field" id="supplierAddress" maxlength="200" required></div>
+        <div class="form-field"><label for="supplierFormCity" data-i18n="city">المدينة</label><select class="field" id="supplierFormCity" required><option value="" 
+data-i18n="chooseCity">اختر المدينة</option></select></div>
+        <div class="form-field"><label for="supplierFormModel" data-i18n="compatibleModel">الموديل المتوافق</label><select class="field" id="supplierFormModel"><option value="" data-i18n="allModels">جميع الموديلات</option><option>Tiggo 2</option><option>Tiggo 3</option><option>Tiggo 4</option><option>Tiggo 4 Pro</option><option>Tiggo 7</option><option>Tiggo 8</option><option>Arrizo 5</option><option>Arrizo 
+6</option><option>Autres</option></select></div>
+      </div>
+      <button class="btn btn-primary" id="supplierSubmitBtn" type="submit" style="margin-top:13px" data-i18n="sendSuggestion">إرسال الاقتراح</button><div id="supplierMessage" aria-live="polite"></div>
+    </form>
+  </section>
 
-  <button id="searchBtn">بحث عن الموردين</button>
-  <div id="results" class="message">
-    مرحبا بك في CHERY MOROCCO
-    <br><small>اضغط على بحث لعرض الموردين المصادق عليهم.</small>
-  </div>
-</section>
-
-<section class="card">
-  <h2>🏪 دليل الموردين</h2>
-  <p class="subtitle">الموردون والمحلات المصادق عليهم</p>
-  <div id="supplierResults">
-    <p class="subtitle">اضغط على بحث لعرض النتائج.</p>
-  </div>
-</section>
-
-<section class="card">
-  <h2>＋ اقتراح مورد جديد</h2>
-  <p class="subtitle">ساهم في إغناء دليل قطع الغيار بالمغرب</p>
-
-  <form id="supplierForm">
-    <input id="name" placeholder="اسم المحل أو المورد" maxlength="100" required>
-    <input id="phone" type="tel" placeholder="رقم الهاتف" maxlength="20" required>
-    <input id="address" placeholder="العنوان" maxlength="200" required>
-
-    <select id="supplierCity" required>
-      <option value="">اختار المدينة</option>
-      <option>القنيطرة</option><option>طنجة</option>
-      <option>تطوان</option><option>الحسيمة</option>
-      <option>العرائش</option><option>شفشاون</option>
-      <option>الرباط</option><option>سلا</option>
-      <option>تمارة</option><option>الخميسات</option>
-      <option>الدار البيضاء</option><option>المحمدية</option>
-      <option>بنسليمان</option><option>الجديدة</option>
-      <option>سطات</option><option>فاس</option>
-      <option>مكناس</option><option>تازة</option>
-      <option>إفران</option><option>مراكش</option>
-      <option>آسفي</option><option>الصويرة</option>
-      <option>قلعة السراغنة</option><option>أكادير</option>
-      <option>إنزكان</option><option>تارودانت</option>
-      <option>تيزنيت</option><option>كلميم</option>
-      <option>العيون</option><option>الداخلة</option>
-      <option>وجدة</option><option>الناظور</option>
-      <option>بركان</option><option>تاوريرت</option>
-      <option>بني ملال</option><option>خريبكة</option>
-      <option>الفقيه بن صالح</option><option>خنيفرة</option>
-      <option>الرشيدية</option><option>ورزازات</option>
-    </select>
-
-    <select id="supplierModel">
-      <option value="">جميع موديلات شيري</option>
-      <option>Tiggo 2</option><option>Tiggo 3</option>
-      <option>Tiggo 4</option><option>Tiggo 4 Pro</option>
-      <option>Tiggo 7</option><option>Tiggo 8</option>
-      <option>Arrizo 5</option><option>Arrizo 6</option>
-      <option>Autres</option>
-    </select>
-
-    <button id="submitBtn" type="submit">إرسال اقتراح المورد</button>
-  </form>
-
-  <p class="subtitle">
-    المعلومات تخضع للمراجعة والمصادقة قبل النشر.
-  </p>
-  <div id="formMessage"></div>
-</section>
-
-<section class="card">
-  <h2>🔐 فضاء المسؤولين</h2>
-  <p class="subtitle">خاص بإدارة ومراجعة اقتراحات الموردين</p>
-  <div id="authArea">
-    <button id="loginBtn" class="secondary">تسجيل الدخول بواسطة Google</button>
-  </div>
-  <div id="adminArea" class="hidden">
-    <p id="adminInfo" class="subtitle"></p>
-    <button id="pendingBtn">عرض الاقتراحات المنتظرة</button>
-    <div id="pendingResults"></div>
-    <button id="logoutBtn" class="secondary">تسجيل الخروج</button>
-  </div>
-</section>
-
+  <section class="panel">
+    <div class="panel-head"><div><h2 data-i18n="adminTitle">فضاء المسؤول</h2><p class="sub" data-i18n="adminSub">تدبير ومراجعة 
+اقتراحات قطع الغيار والموردين.</p></div><span class="pill">ADMIN</span></div>
+    <div id="authArea"><button class="btn btn-dark" id="loginBtn" type="button">Google · <span data-i18n="login">تسجيل الدخول</span></button></div>
+    <div id="adminArea" class="hidden admin-box">
+      <p id="adminInfo" class="sub"></p>
+      <div class="tabs"><button class="tab active" id="pendingPartsBtn" type="button" data-i18n="pendingParts">قطع تنتظر المصادقة</button><button class="tab" id="pendingSuppliersBtn" type="button" 
+data-i18n="pendingSuppliers">موردون ينتظرون المصادقة</button></div>
+      <div id="pendingResults"></div>
+      <button class="btn btn-outline" id="logoutBtn" type="button" style="margin-top:12px" data-i18n="logout">تسجيل الخروج</button>
+    </div>
+  </section>
 </main>
-
-<footer>
-  <strong>CHERY MOROCCO</strong>
-  <p>Community Spare Parts Directory · 2026</p>
-</footer>
+<footer><b>CHERY MOROCCO</b><p data-i18n="footer">منصة مجتمعية مستقلة لقطع غيار سيارات شيري بالمغرب.</p><span>© 2026 CHERY MOROCCO</span></footer>
 
 <script type="module">
-import { initializeApp } from
-"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {initializeApp} from "https:
+//www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,collection,addDoc,getDocs,query,where,doc,getDoc,updateDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-import {
-  getAuth, GoogleAuthProvider, signInWithPopup,
-  getRedirectResult, onAuthStateChanged, signOut
-} from
-"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
-import {
-  getFirestore, collection, addDoc, getDocs,
-  query, where, doc, getDoc, updateDoc
-} from
-"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-// Firebase configuration
-const firebaseConfig = {
-  apiKey: "AIzaSyCX4iT1PpuzyYnxnbXSB27ZNZDHXKgByhw",
-  authDomain: "chery-morocco.firebaseapp.com",
-  projectId: "chery-morocco",
-  storageBucket: "chery-morocco.firebasestorage.app",
-  messagingSenderId: "655273837192",
-  appId: "1:655273837192:web:5011a04d1ff25a81c0153d",
-  measurementId: "G-E09NJSXF5Q"
+const firebaseConfig={
+ 
+apiKey:"AIzaSyCX4iT1PpuzyYnxnbXSB27ZNZDHXKgByhw",
+ authDomain:"chery-morocco.firebaseapp.com",
+ projectId:"chery-morocco",
+ storageBucket:"chery-morocco.firebasestorage.app",
+ messagingSenderId:"655273837192",
+ appId:"1:655273837192:web:5011a04d1ff25a81c0153d",
+ measurementId:"G-E09NJSXF5Q"
 };
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const provider = new GoogleAuthProvider();
-
-let currentUser = null;
-let isAdmin = false;
-let suppliers = [];
-
-const $ = id => document.getElementById(id);
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#39;"
-  })[char]);
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),provider=new 
+GoogleAuthProvider();
+let currentUser=null,isAdmin=false,parts=[],suppliers=[],lang=localStorage.getItem("cheryLang")||"ar";
+const $=id=>document.getElementById(id);
+const cities=[
+["القنيطرة","Kénitra"],["طنجة","Tanger"],["تطوان","Tétouan"],["الحسيمة","Al Hoceïma"],["العرائش","Larache"],["شفشاون","Chefchaouen"],["الرباط","Rabat"],["سلا","Salé"],["تمارة","Témara"],["الخميسات","Khémisset"],["الدار 
+البيضاء","Casablanca"],["المحمدية","Mohammedia"],["بنسليمان","Benslimane"],["الجديدة","El Jadida"],["سطات","Settat"],["فاس","Fès"],["مكناس","Meknès"],["تازة","Taza"],["إفران","Ifrane"],["مراكش","Marrakech"],["آسفي","Safi"],["الصويرة","Essaouira"],["قلعة السراغنة","El Kelaâ des Sraghna"],["أكادير","Agadir"],["إنزكان","Inezgane"],["تارودانت","Taroudant"],["تيزنيت","Tiznit"],["كلميم","Guelmim"],["العيون","Laâyoune"],["الداخلة","Dakhla"],["وجدة","Oujda"],["الناظور","Nador"],["بركان","Berkane"],["تاوريرت","Taourirt"],["بني 
+ملال","Béni Mellal"],["خريبكة","Khouribga"],["الفقيه بن صالح","Fquih Ben Salah"],["خنيفرة","Khénifra"],["الرشيدية","Errachidia"],["ورزازات","Ouarzazate"]
+];
+const tr={
+ ar:{
+ topline:"منصة مستقلة لمجتمع ملاك سيارات شيري بالمغرب",navParts:"قطع الغيار",navSuppliers:"الموردون",
+ heroTitle:'كل ما تحتاجه لسيارتك <span>Chery</span> في مكان واحد',heroText:"اكتشف قطع الغيار، ابحث عن الموردين حسب المدينة والموديل، وساهم في إغناء الدليل.",browseParts:"اكتشف قطع الغيار",addPart:"أضف قطعة",
+ partsAvailable:"قطع 
+منشورة",suppliersAvailable:"موردون مصادق عليهم",modelsCovered:"موديلات شيري",
+ catalogTitle:"كتالوج قطع الغيار",catalogSub:"ابحث عن القطعة بالاسم أو المرجع أو الموديل.",partSearchPlaceholder:"اسم القطعة أو المرجع...",allModels:"جميع الموديلات",allCategories:"جميع الأصناف",search:"بحث",loading:"جاري تحميل البيانات...",
+ supplierTitle:"دليل الموردين والمحلات",supplierSub:"تواصل مباشرة مع الموردين المصادق عليهم.",supplierSearchPlaceholder:"اسم المورد أو الهاتف أو العنوان...",allCities:"جميع المدن",
+ addPartTitle:"اقترح قطعة غيار جديدة",addPartSub:"أضف صورة 
+ومعلومات القطعة، وستظهر بعد مصادقة المسؤول.",nameAr:"اسم القطعة بالعربية",nameFr:"Nom de la pièce (français)",reference:"المرجع / Référence",compatibleModel:"الموديل المتوافق",chooseModel:"اختر الموديل",category:"الصنف",chooseCategory:"اختر الصنف",partPhoto:"صورة القطعة",photoHelp:"صورة واضحة، سيتم ضغطها تلقائياً قبل الحفظ.",description:"وصف إضافي (اختياري)",yourPhone:"رقم هاتفك للتواصل (اختياري)",yourCity:"مدينتك (اختياري)",chooseCity:"اختر المدينة",sendSuggestion:"إرسال الاقتراح",
+ addSupplierTitle:"اقترح مورداً أو محلاً",addSupplierSub:"ساعد السائقين في العثور على قطع الغيار في مدنهم.",shopName:"اسم المحل أو 
+المورد",phone:"رقم الهاتف",address:"العنوان",city:"المدينة",
+ adminTitle:"فضاء المسؤول",adminSub:"تدبير ومراجعة اقتراحات قطع الغيار والموردين.",login:"تسجيل الدخول",pendingParts:"قطع تنتظر المصادقة",pendingSuppliers:"موردون ينتظرون المصادقة",logout:"تسجيل الخروج",footer:"منصة مجتمعية مستقلة لقطع غيار سيارات شيري بالمغرب.",
+ noParts:"لا توجد قطع مطابقة حالياً.",noSuppliers:"لا يوجد موردون مطابقون حالياً.",model:"الموديل",ref:"المرجع",categoryLabel:"الصنف",cityLabel:"المدينة",contact:"اتصال",whatsapp:"WhatsApp",noImage:"لا توجد صورة",partSent:"تم إرسال اقتراح 
+القطعة. ستظهر بعد مراجعة المسؤول والمصادقة عليها.",supplierSent:"تم إرسال اقتراح المورد. سيظهر بعد مراجعة المسؤول والمصادقة عليه.",sendError:"تعذر الإرسال. تحقق من الاتصال وحاول مجدداً.",needPartName:"أدخل اسم القطعة بالعربية أو الفرنسية.",imageTooLarge:"الصورة كبيرة جداً بعد الضغط. اختر صورة أصغر.",pendingEmpty:"لا توجد اقتراحات تنتظر المصادقة.",accept:"قبول ونشر",reject:"رفض",pending:"في انتظار المصادقة",loginError:"تعذر تسجيل الدخول بواسطة Google.",notAdmin:"هذا الحساب مسجل الدخول لكنه ليس مسؤولاً معتمداً.",adminWelcome:"مرحباً بالمسؤول",reviewError:"تعذر تحميل الاقتراحات. تحقق من قواعد Firestore.",updateError:"تعذر تحديث 
+الحالة.",descriptionLabel:"الوصف",submittedBy:"مقترح من",unknown:"غير محدد",partsCountLabel:"عدد القطع",supplierCountLabel:"عدد الموردين",imageUploadError:"تعذر معالجة الصورة."
+ },
+ fr:{
+ topline:"Plateforme communautaire indépendante des propriétaires Chery au Maroc",navParts:"Pièces",navSuppliers:"Fournisseurs",
+ heroTitle:'Tout pour votre <span>Chery</span> au même endroit',heroText:"Trouvez des pièces, recherchez des fournisseurs par ville et modèle, et enrichissez le répertoire.",browseParts:"Voir les 
+pièces",addPart:"Ajouter une pièce",
+ partsAvailable:"Pièces publiées",suppliersAvailable:"Fournisseurs validés",modelsCovered:"Modèles Chery",
+ catalogTitle:"Catalogue des pièces",catalogSub:"Recherchez par nom, référence ou modèle.",partSearchPlaceholder:"Nom de la pièce ou référence...",allModels:"Tous les modèles",allCategories:"Toutes les catégories",search:"Rechercher",loading:"Chargement des données...",
+ supplierTitle:"Annuaire des fournisseurs",supplierSub:"Contactez directement les fournisseurs 
+validés.",supplierSearchPlaceholder:"Nom, téléphone ou adresse...",allCities:"Toutes les villes",
+ addPartTitle:"Proposer une pièce",addPartSub:"Ajoutez une photo et les informations. La pièce sera publiée après validation.",nameAr:"Nom de la pièce (arabe)",nameFr:"Nom de la pièce (français)",reference:"Référence",compatibleModel:"Modèle compatible",chooseModel:"Choisir le modèle",category:"Catégorie",chooseCategory:"Choisir la catégorie",partPhoto:"Photo de la pièce",photoHelp:"Photo nette. 
+Elle sera compressée automatiquement.",description:"Description (facultatif)",yourPhone:"Votre téléphone (facultatif)",yourCity:"Votre ville (facultatif)",chooseCity:"Choisir la ville",sendSuggestion:"Envoyer la proposition",
+ addSupplierTitle:"Proposer un fournisseur",addSupplierSub:"Aidez les conducteurs à trouver des pièces dans leur ville.",shopName:"Nom du magasin ou fournisseur",phone:"Téléphone",address:"Adresse",city:"Ville",
+ adminTitle:"Espace administrateur",adminSub:"Gérer 
+et valider les propositions de pièces et fournisseurs.",login:"Connexion",pendingParts:"Pièces à valider",pendingSuppliers:"Fournisseurs à valider",logout:"Déconnexion",footer:"Plateforme communautaire indépendante de pièces Chery au Maroc.",
+ noParts:"Aucune pièce correspondante.",noSuppliers:"Aucun fournisseur correspondant.",model:"Modèle",ref:"Référence",categoryLabel:"Catégorie",cityLabel:"Ville",contact:"Appeler",whatsapp:"WhatsApp",noImage:"Pas de photo",partSent:"Proposition 
+envoyée. Elle sera publiée après validation.",supplierSent:"Fournisseur proposé. Il sera publié après validation.",sendError:"Envoi impossible. Vérifiez la connexion et réessayez.",needPartName:"Saisissez le nom de la pièce en arabe ou en français.",imageTooLarge:"Image trop volumineuse après compression. Choisissez une image plus petite.",pendingEmpty:"Aucune proposition en attente.",accept:"Valider et publier",reject:"Refuser",pending:"En attente de validation",loginError:"Connexion Google impossible.",notAdmin:"Ce compte n'est pas administrateur 
+autorisé.",adminWelcome:"Bienvenue administrateur",reviewError:"Impossible de charger les propositions. Vérifiez les règles Firestore.",updateError:"Impossible de modifier le statut.",descriptionLabel:"Description",submittedBy:"Proposé par",unknown:"Non précisé",partsCountLabel:"Nombre de pièces",supplierCountLabel:"Nombre de fournisseurs",imageUploadError:"Impossible de traiter l'image."
+ }
+};
+function T(k){return 
+(tr[lang]&&tr[lang][k])||tr.ar[k]||k}
+function cityName(pair){return lang==="fr"?pair[1]:pair[0]}
+function fillCities(){
+ ["supplierCity","supplierFormCity","partSubmitCity"].forEach(id=>{
+  const el=$(id);const first=el.options[0];el.innerHTML="";el.appendChild(first);
+  cities.forEach(c=>{const o=document.createElement("option");o.value=c[0];o.textContent=cityName(c);el.appendChild(o)});
+ });
 }
-
-function showMessage(id, message) {
-  $(id).textContent = message;
+function setLanguage(next){
+ 
+lang=next;localStorage.setItem("cheryLang",lang);
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ $("langBtn").textContent=lang==="ar"?"FR":"AR";
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;el.textContent=T(k)});
+ document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.placeholder=T(el.dataset.i18nPlaceholder));
+ 
+document.querySelectorAll("[data-i18n-html]").forEach(el=>{el.innerHTML=T(el.dataset.i18nHtml)});
+ fillCities();renderParts(parts);renderSuppliers(suppliers);
 }
-
-async function loadSuppliers() {
-  const q = query(
-    collection(db, "fournisseurs"),
-    where("statut", "==", "accepte")
-  );
-  const snapshot = await getDocs(q);
-  suppliers = snapshot.docs.map(d => ({
-    id:d.id, ...d.data()
-  }));
+$("langBtn").addEventListener("click",()=>setLanguage(lang==="ar"?"fr":"ar"));
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function msg(id,text,type=""){const el=$(id);el.className="message 
+"+type;el.textContent=text}
+function waNumber(phone){let n=String(phone||"").replace(/\D/g,"");if(n.startsWith("00"))n=n.slice(2);if(n.startsWith("0"))return "212"+n.slice(1);if(n.startsWith("212"))return n;if(n.length===9)return "212"+n;return n}
+function cityLabel(value){const c=cities.find(x=>x[0]===value||x[1]===value);return c?cityName(c):value||""}
+function partName(p){return lang==="fr"?(p.nomFr||p.nomAr||"Pièce"):(p.nomAr||p.nomFr||"قطعة")}
+function categoryLabel(v){const 
+map={"Freinage":"الفرامل","Filtration":"الفلاتر","Carrosserie":"الهيكل","Éclairage":"الإنارة","Moteur":"المحرك","Suspension":"التعليق","Électricité":"الكهرباء","Autres":"أخرى"};return lang==="fr"?v:(map[v]||v)}
+async function loadPublicData(){
+ try{
+  const [ps,ss]=await Promise.all([
+   getDocs(query(collection(db,"pieces"),where("statut","==","accepte"))),
+   getDocs(query(collection(db,"fournisseurs"),where("statut","==","accepte")))
+  ]);
+  
+parts=ps.docs.map(d=>({id:d.id,...d.data()}));suppliers=ss.docs.map(d=>({id:d.id,...d.data()}));
+  $("partsCount").textContent=parts.length;$("suppliersCount").textContent=suppliers.length;
+  renderParts(parts);renderSuppliers(suppliers);
+ }catch(e){console.error(e);$("partsResults").innerHTML='<div class="empty" style="grid-column:1/-1">Firestore: '+esc(e.message)+'</div>';$("supplierResults").innerHTML='<div class="empty" style="grid-column:1/-1">Firestore: 
+'+esc(e.message)+'</div>'}
 }
-function whatsappNumber(phone) {
-  let n = String(phone || "").replace(/\D/g, "");
-  if (n.startsWith("00")) n = n.slice(2);
-  if (n.startsWith("0")) return "212" + n.slice(1);
-  if (n.startsWith("212")) return n;
-  if (n.length === 9) return "212" + n;
-  return n;
+function renderParts(list){
+ const area=$("partsResults");area.innerHTML="";
+ if(!list.length){area.innerHTML='<div class="empty" style="grid-column:1/-1">'+esc(T("noParts"))+'</div>';return}
+ list.forEach(p=>{
+  const card=document.createElement("article");card.className="product";
+  const image=p.imageData?'<img src="'+p.imageData+'" alt="'+esc(partName(p))+'" loading="lazy">':'<span 
+class="no-img">'+esc(T("noImage"))+'</span>';
+  card.innerHTML='<div class="product-img">'+image+'</div><div class="product-body"><h3>'+esc(partName(p))+'</h3><div class="meta">'+esc(T("ref"))+': '+esc(p.reference||"—")+'</div><div class="meta">'+esc(T("model"))+': '+esc(p.modele||"—")+'</div><span class="pill">'+esc(categoryLabel(p.categorie||""))+'</span>'+(p.description?'<p class="meta">'+esc(p.description)+'</p>':'')+(p.ville?'<div class="meta">'+esc(cityLabel(p.ville))+'</div>':'')+'</div>';
+  
+area.appendChild(card);
+ });
 }
-function displaySuppliers(list) {
-  const area = $("supplierResults");
-  area.innerHTML = "";
+function renderSuppliers(list){
+ const area=$("supplierResults");area.innerHTML="";
+ if(!list.length){area.innerHTML='<div class="empty" style="grid-column:1/-1">'+esc(T("noSuppliers"))+'</div>';return}
+ list.forEach(s=>{
+  const card=document.createElement("article");card.className="supplier";
+  const phone=String(s.telephone||"");
+  card.innerHTML='<div 
+class="supplier-body"><h3>'+esc(s.nom)+'</h3><div class="meta">📍 '+esc(cityLabel(s.ville))+'</div><div class="meta">🚗 '+esc(s.modele||T("allModels"))+'</div><div class="meta">'+esc(s.adresse||"")+'</div><div class="meta">'+esc(phone)+'</div><div class="supplier-actions"><a class="btn btn-dark" href="tel:'+esc(phone.replace(/[^\d+]/g,""))+'">'+esc(T("contact"))+'</a><a class="btn btn-primary" href="https://wa.me/'+esc(waNumber(phone))+'" target="_blank" 
+rel="noopener">'+esc(T("whatsapp"))+'</a></div></div>';
+  area.appendChild(card);
+ });
+}
+function runPartSearch(){
+ const term=$("partSearch").value.trim().toLowerCase(),model=$("partModel").value,cat=$("partCategory").value;
+ renderParts(parts.filter(p=>{
+  const hay=[p.nomAr,p.nomFr,p.reference,p.modele,p.categorie,p.description].join(" ").toLowerCase();
+  return (!term||hay.includes(term))&&(!model||p.modele===model)&&(!cat||p.categorie===cat);
+ }));
+}
+function runSupplierSearch(){
+ const term=$("supplierSearch").value.trim().toLowerCase(),city=$("supplierCity").value,model=$("supplierModel").value;
+ renderSuppliers(suppliers.filter(s=>{
+  const hay=[s.nom,s.telephone,s.adresse,s.ville,s.modele].join(" ").toLowerCase();
+  return (!term||hay.includes(term))&&(!city||s.ville===city)&&(!model||!s.modele||s.modele===model||s.modele==="Autres");
+ }));
+}
+$("searchPartsBtn").addEventListener("click",runPartSearch);
+$("searchSuppliersBtn").addEventListener("click",runSupplierSearch);
+$("partSearch").addEventListener("keydown",e=>{if(e.key==="Enter")runPartSearch()});
+$("supplierSearch").addEventListener("keydown",e=>{if(e.key==="Enter")runSupplierSearch()});
 
-  if (!list.length) {
-    area.textContent = "لا توجد نتائج مطابقة حالياً.";
-    return;
-  }
-
-  list.forEach(s => {
-    const item = document.createElement("div");
-    item.className = "item";
-    item.innerHTML = `
-      <strong>${escapeHTML(s.nom)}</strong><br>
-      <small>📍 ${escapeHTML(s.ville)}</small><br>
-      <small>🚗 ${escapeHTML(s.modele || "جميع الموديلات")}</small><br>
-      <small>العنوان: ${escapeHTML(s.adresse)}</small><br>
-      <small>الهاتف: ${escapeHTML(s.telephone)}</small><br>
-      <a href="tel:${encodeURIComponent(s.telephone)}">اتصال بالمورد</a>
-      <a href="https://wa.me/${whatsappNumber(s.telephone)}" target="_blank" rel="noopener">WhatsApp</a>
-    `;
-    area.appendChild(item);
+async function compressImage(file){
+ if(!file)return "";
+ 
+if(!file.type.startsWith("image/"))throw new Error("not-image");
+ const data=await new Promise((resolve,reject)=>{
+  const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);
+ });
+ const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=data});
+ const max=1100,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement("ca
+nvas");
+ canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+ const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);
+ let q=.78,out=canvas.toDataURL("image/jpeg",q);
+ while(out.length>690000&&q>.35){q-=.08;out=canvas.toDataURL("image/jpeg",q)}
+ if(out.length>690000)throw new Error("too-large");
+ return 
+out;
+}
+$("partForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("partSubmitBtn");btn.disabled=true;
+ try{
+  const nomAr=$("partNameAr").value.trim(),nomFr=$("partNameFr").value.trim();
+  if(!nomAr&&!nomFr)throw new Error("no-name");
+  const file=$("partPhoto").files[0];let imageData="";
+  if(file)imageData=await 
+compressImage(file);
+  await addDoc(collection(db,"pieces"),{
+   nomAr,nomFr,reference:$("partReference").value.trim(),modele:$("partFormModel").value,
+   categorie:$("partFormCategory").value,description:$("partDescription").value.trim(),
+   imageData,telephone:$("partSubmitter").value.trim(),ville:$("partSubmitCity").value,
+   statut:"en_attente",dateCreation:new Date().toISOString()
+  
+});
+  $("partForm").reset();msg("partMessage",T("partSent"),"ok");
+ }catch(err){console.error(err);let m=err.message==="no-name"?T("needPartName"):err.message==="too-large"?T("imageTooLarge"):T("sendError");msg("partMessage",m,"err")}
+ finally{btn.disabled=false}
+});
+$("supplierForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("supplierSubmitBtn");btn.disabled=true;
+ try{
+  await 
+addDoc(collection(db,"fournisseurs"),{
+   nom:$("supplierName").value.trim(),telephone:$("supplierPhone").value.trim(),
+   adresse:$("supplierAddress").value.trim(),ville:$("supplierFormCity").value,
+   modele:$("supplierFormModel").value,statut:"en_attente",dateCreation:new Date().toISOString()
   });
+  
+$("supplierForm").reset();msg("supplierMessage",T("supplierSent"),"ok");
+ }catch(err){console.error(err);msg("supplierMessage",T("sendError"),"err")}
+ finally{btn.disabled=false}
+});
+$("loginBtn").addEventListener("click",async()=>{try{await signInWithPopup(auth,provider)}catch(e){console.error(e);alert(T("loginError"))}});
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;isAdmin=false;
+ 
+if(!user){$("authArea").classList.remove("hidden");$("adminArea").classList.add("hidden");return}
+ $("authArea").classList.add("hidden");$("adminArea").classList.remove("hidden");$("adminInfo").textContent=user.email||"";
+ try{
+  const snap=await getDoc(doc(db,"admins",user.uid));
+  if(snap.exists()&&snap.data().role==="admin"){isAdmin=true;$("adminInfo").textContent=T("adminWelcome")+": "+user.email;loadPending("pieces")}
+  
+else{$("adminInfo").textContent=T("notAdmin")}
+ }catch(e){console.error(e);$("adminInfo").textContent=T("reviewError")}
+});
+async function loadPending(type){
+ if(!isAdmin)return;
+ $("pendingResults").textContent=T("loading");
+ $("pendingPartsBtn").classList.toggle("active",type==="pieces");
+ $("pendingSuppliersBtn").classList.toggle("active",type==="fournisseurs");
+ 
+try{
+  const snap=await getDocs(collection(db,type));
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.statut==="en_attente");
+  const area=$("pendingResults");area.innerHTML="";
+  if(!rows.length){area.innerHTML='<div class="empty">'+esc(T("pendingEmpty"))+'</div>';return}
+  rows.forEach(x=>{
+   const item=document.createElement("div");item.className="admin-item";
+   const isPart=type==="pieces";
+   const 
+title=isPart?(x.nomAr||x.nomFr||"Pièce"):x.nom;
+   const details=isPart?[x.nomFr,x.reference,x.modele,x.categorie,x.telephone,x.ville].filter(Boolean).join(" • "):[x.ville,x.telephone,x.adresse,x.modele].filter(Boolean).join(" • ");
+   item.innerHTML='<b>'+esc(title)+'</b><div class="meta">'+esc(details)+'</div>'+(isPart&&x.imageData?'<img src="'+x.imageData+'" alt="" style="max-width:130px;max-height:100px;object-fit:contain;border-radius:8px;margin-top:7px">':'')+'<d
+iv class="admin-actions"><button class="btn btn-primary" data-id="'+esc(x.id)+'" data-type="'+type+'" data-action="accept">'+esc(T("accept"))+'</button><button class="btn btn-outline" data-id="'+esc(x.id)+'" data-type="'+type+'" data-action="reject">'+esc(T("reject"))+'</button></div>';
+   area.appendChild(item);
+  });
+ }catch(e){console.error(e);$("pendingResults").textContent=T("reviewError")}
 }
-
-$("searchBtn").addEventListener("click", async () => {
-  showMessage("results","جاري البحث...");
-  try {
-    await loadSuppliers();
-
-    const term = $("search").value.trim().toLowerCase();
-    const city = $("city").value;
-    const model = $("model").value;
-
-    const filtered = suppliers.filter(s => {
-      const text = [
-        s.nom,s.telephone,s.adresse,s.ville,s.modele
-      ].join(" ").toLowerCase();
-
-      return (!term || text.includes(term))
-        && (!city || s.ville === city)
-        && (!model || !s.modele || s.modele === model
-            || s.modele === "Autres");
-    });
-
-    showMessage("results",`عدد النتائج: ${filtered.length}`);
-    displaySuppliers(filtered);
-  } catch (error) {
-    console.error(error);
-    showMessage("results","وقع خطأ أثناء البحث. تحقق من اتصال Firebase.");
-  }
+$("pendingPartsBtn").addEventListener("click",()=>loadPending("pieces"));
+$("pendingSuppliersBtn").addEventListener("click",()=>loadPending("fournisseurs"));
+$("pendingResults").addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-action]");if(!b||!isAdmin)return;
+ b.disabled=true;
+ try{
+  await updateDoc(doc(db,b.dataset.type,b.dataset.id),{statut:b.dataset.action==="accept"?"accepte":"refuse"});
+  
+b.closest(".admin-item").remove();
+  if(!$("pendingResults").querySelector(".admin-item"))$("pendingResults").innerHTML='<div class="empty">'+esc(T("pendingEmpty"))+'</div>';
+  await loadPublicData();
+ }catch(err){console.error(err);alert(T("updateError"));b.disabled=false}
 });
-
-$("supplierForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const button = $("submitBtn");
-  button.disabled = true;
-  showMessage("formMessage","جاري إرسال الاقتراح...");
-
-  try {
-    await addDoc(collection(db,"fournisseurs"),{
-      nom:$("name").value.trim(),
-      telephone:$("phone").value.trim(),
-      adresse:$("address").value.trim(),
-      ville:$("supplierCity").value,
-      modele:$("supplierModel").value,
-      statut:"en_attente",
-      dateCreation:new Date().toISOString()
-    });
-
-    $("supplierForm").reset();
-    showMessage(
-      "formMessage",
-      "تم إرسال اقتراحك بنجاح. سيظهر بعد مراجعة المسؤول والمصادقة عليه."
-    );
-  } catch (error) {
-    console.error(error);
-    showMessage(
-      "formMessage",
-      "تعذر إرسال الاقتراح. المرجو المحاولة لاحقاً."
-    );
-  } finally {
-    button.disabled = false;
-  }
-});
-
-$("loginBtn").addEventListener("click", async () => {
-  try {
-    await signInWithPopup(auth,provider);
-  } catch (error) {
-    console.error(error);
-    alert("تعذر تسجيل الدخول. حاول مرة أخرى.");
-  }
-});
-
-onAuthStateChanged(auth, async user => {
-  currentUser = user;
-  isAdmin = false;
-
-  if (!user) {
-    $("authArea").classList.remove("hidden");
-    $("adminArea").classList.add("hidden");
-    return;
-  }
-
-  $("authArea").classList.add("hidden");
-  $("adminArea").classList.remove("hidden");
-  $("adminInfo").textContent = "تم تسجيل الدخول: " + user.email;
-
-  try {
-    const adminRef = doc(db,"admins",user.uid);
-    const adminSnap = await getDoc(adminRef);
-
-    if (adminSnap.exists() && adminSnap.data().role === "admin") {
-      isAdmin = true;
-      $("adminInfo").textContent =
-        "مرحباً بالمسؤول: " + user.email;
-      $("pendingBtn").classList.remove("hidden");
-    } else {
-      $("adminInfo").textContent =
-        "تم تسجيل الدخول، لكن هذا الحساب ليس مسؤولاً معتمداً.";
-      $("pendingBtn").classList.add("hidden");
-    }
-  } catch (error) {
-    console.error(error);
-    $("adminInfo").textContent =
-      "تعذر التحقق من صلاحيات الحساب.";
-    $("pendingBtn").classList.add("hidden");
-  }
-});
-
-$("pendingBtn").addEventListener("click", async () => {
-  if (!isAdmin) return;
-
-  const area = $("pendingResults");
-  area.textContent = "جاري تحميل الاقتراحات...";
-
-  try {
-    const snapshot = await getDocs(collection(db,"fournisseurs"));
-    const pending = snapshot.docs
-      .map(d => ({id:d.id,...d.data()}))
-      .filter(s => s.statut === "en_attente");
-
-    area.innerHTML = "";
-
-    if (!pending.length) {
-      area.textContent = "لا توجد اقتراحات منتظرة.";
-      return;
-    }
-
-    pending.forEach(s => {
-      const item = document.createElement("div");
-      item.className = "item";
-      item.innerHTML = `
-        <strong>${escapeHTML(s.nom)}</strong><br>
-        <small>المدينة: ${escapeHTML(s.ville)}</small><br>
-        <small>الهاتف: ${escapeHTML(s.telephone)}</small><br>
-        <small>العنوان: ${escapeHTML(s.adresse)}</small><br>
-        <small>الموديل: ${escapeHTML(s.modele || "غير محدد")}</small>
-        <div class="actions">
-          <button data-id="${escapeHTML(s.id)}" data-action="accept">قبول</button>
-          <button class="danger" data-id="${escapeHTML(s.id)}" data-action="reject">رفض</button>
-        </div>
-      `;
-      area.appendChild(item);
-    });
-
-  } catch (error) {
-    console.error(error);
-    area.textContent = "تعذر تحميل الاقتراحات. تحقق من الصلاحيات.";
-  }
-});
-
-$("pendingResults").addEventListener("click", async event => {
-  const button = event.target.closest("button[data-action]");
-  if (!button || !isAdmin) return;
-
-  const id = button.dataset.id;
-  const action = button.dataset.action;
-  button.disabled = true;
-
-  try {
-    await updateDoc(doc(db,"fournisseurs",id),{
-      statut: action === "accept" ? "accepte" : "refuse"
-    });
-
-    button.closest(".item").remove();
-
-    if (!$("pendingResults").querySelector(".item")) {
-      $("pendingResults").textContent =
-        "تمت معالجة الاقتراحات المعروضة.";
-    }
-  } catch (error) {
-    console.error(error);
-    alert("تعذر تحديث حالة المورد.");
-    button.disabled = false;
-  }
-});
-
-$("logoutBtn").addEventListener("click", async () => {
-  try {
-    await signOut(auth);
-  } catch (error) {
-    console.error(error);
-    alert("تعذر تسجيل الخروج.");
-  }
-});
+$("logoutBtn").addEventListener("click",async()=>{try{await signOut(auth)}catch(e){console.error(e)}});
+fillCities();setLanguage(lang);loadPublicData();
 </script>
-
 </body>
 </html>
