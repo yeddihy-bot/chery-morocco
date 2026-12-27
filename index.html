@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -367,7 +366,7 @@ $("supplierForm").addEventListener("submit", async event => {
 
 $("loginBtn").addEventListener("click", async () => {
   try {
-    await signInWithRedirect(auth,provider);
+    await signInWithPopup(auth,provider);
   } catch (error) {
     console.error(error);
     alert("تعذر تسجيل الدخول. حاول مرة أخرى.");
