@@ -93,7 +93,9 @@ textarea.field{min-height:90px;resize:vertical}
 .product-actions,.supplier-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;padding-top:12px}
 .product-actions .btn,.supplier-actions .btn{padding:9px 11px;font-size:12px;flex:1}
 .empty,.notice{background:#f5f7f9;border-radius:12px;padding:16px;color:var(--muted);font-size:13px;text-align:center}
+.load-more-wrap{text-align:center;margin-top:16px}
 .auth-banner{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px 15px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px}
+.auth-choices{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .form-grid .full{grid-column:1/-1}
 .field-label{font-size:12px;font-weight:bold;color:#52606d;display:block;margin:0 0 5px}
@@ -103,7 +105,7 @@ textarea.field{min-height:90px;resize:vertical}
 .admin-box{background:#f8f9fb;border:1px dashed #cbd3db;border-radius:14px;padding:15px;margin-top:12px}
 .admin-item{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:10px;display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:start}
 .admin-item.no-thumb{grid-template-columns:1fr}
-.admin-thumb{width:90px;height:90px;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:#f0f2f4}
+.admin-thumb{width:90px;height:90px;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:#f0f2f4;cursor:zoom-in}
 .admin-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .admin-actions button{flex:1;min-width:110px}
 .hidden{display:none!important}
@@ -213,6 +215,10 @@ footer b{color:#fff}
     <div id="partsResults" class="grid" style="margin-top:15px">
       <div class="empty" style="grid-column:1/-1" data-i18n="loading">جاري تحميل البيانات...</div>
     </div>
+
+    <div id="partsLoadMoreWrap" class="load-more-wrap hidden">
+      <button class="btn btn-outline" id="loadMorePartsBtn" type="button" data-i18n="loadMore">عرض المزيد</button>
+    </div>
   </section>
 
   <!-- ANNUAIRE FOURNISSEURS -->
@@ -234,6 +240,10 @@ footer b{color:#fff}
 
     <div id="supplierResults" class="grid" style="margin-top:15px">
       <div class="empty" style="grid-column:1/-1" data-i18n="loading">جاري تحميل البيانات...</div>
+    </div>
+
+    <div id="suppliersLoadMoreWrap" class="load-more-wrap hidden">
+      <button class="btn btn-outline" id="loadMoreSuppliersBtn" type="button" data-i18n="loadMore">عرض المزيد</button>
     </div>
   </section>
 
@@ -328,6 +338,11 @@ footer b{color:#fff}
           <label class="field-label" for="supplierFormModel" data-i18n="compatibleModel">الموديل المتوافق</label>
           <select class="field model-select" id="supplierFormModel" data-default-i18n="allModels"></select>
         </div>
+        <div class="form-field">
+          <label class="field-label" for="supplierPhoto" data-i18n="supplierPhoto">صورة المحل أو البطاقة (اختياري)</label>
+          <input class="field" id="supplierPhoto" type="file" accept="image/*">
+          <div class="help" data-i18n="photoHelp">صورة واضحة، سيتم ضغطها تلقائياً قبل الحفظ.</div>
+        </div>
       </div>
       <button class="btn btn-primary" id="supplierSubmitBtn" type="submit" style="margin-top:13px" data-i18n="sendSuggestion">إرسال الاقتراح</button>
       <div id="supplierMessage" class="hidden" aria-live="polite"></div>
@@ -371,14 +386,18 @@ footer b{color:#fff}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
-  getFirestore, collection, addDoc, getDocs, query, where,
-  doc, getDoc, updateDoc
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  collection, addDoc, setDoc, getDocs, query, where, limit, startAfter,
+  doc, getDoc, updateDoc, getCountFromServer
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
+// ============================================================================
+// 1. CONFIGURATION FIREBASE & STOCKAGE PHOTO (CLOUDINARY OPTIONNEL GRATUIT)
+// ============================================================================
 const firebaseConfig = {
   apiKey: "AIzaSyCX4iT1PpuzyYnxnbXSB27ZNZDHXKgByhw",
   authDomain: "chery-morocco.firebaseapp.com",
@@ -389,11 +408,27 @@ const firebaseConfig = {
   measurementId: "G-E09NJSXF5Q"
 };
 
+// Optionnel (Gratuit sans carte bancaire sur cloudinary.com) :
+// Remplissez votre Cloud Name et votre Unsigned Upload Preset pour héberger les photos hors de Firestore.
+// Si laissé vide (""), l'application fonctionne immédiatement en compressant les photos en WebP léger (~30-45 Ko).
+const CLOUDINARY_CLOUD_NAME = "";
+const CLOUDINARY_UPLOAD_PRESET = "";
+
+const PAGE_SIZE = 12;          // Chargement progressif par lots de 12 fiches
+const CACHE_TTL_MS = 600000;   // Cache sessionStorage de 10 minutes pour économiser les lectures Firestore
+
 const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+
+// Cache local persistant IndexedDB (évite de relire les mêmes documents Firestore sur le navigateur)
+const db = initializeFirestore(app, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+});
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 
+// ============================================================================
+// 2. LISTES DE RÉFÉRENCE & TRADUCTIONS BILINGUES
+// ============================================================================
 const CHERY_MODELS = [
   "Tiggo 2",
   "Tiggo 2 Pro",
@@ -462,19 +497,34 @@ let lang = localStorage.getItem("cheryLang") || "ar";
 let currentUser = null;
 let isAdmin = false;
 let currentPendingTab = "pieces";
-let allParts = [];
-let allSuppliers = [];
+
+// États de pagination Pièces
+let loadedParts = [];
+let lastPartDoc = null;
+let hasMoreParts = false;
+let loadingParts = false;
+let fullPartsSearchLoaded = false;
+
+// États de pagination Fournisseurs
+let loadedSuppliers = [];
+let lastSupplierDoc = null;
+let hasMoreSuppliers = false;
+let loadingSuppliers = false;
+let fullSuppliersSearchLoaded = false;
 
 const $ = id => document.getElementById(id);
 
 const translations = {
   ar: {
     pageTitle: "CHERY MOROCCO | دليل قطع الغيار والموردين",
-    login: "تسجيل الدخول عبر Google",
+    login: "المتابعة باستخدام Google",
+    loginOther: "اختيار حساب Google آخر",
+    switchAccount: "تبديل الحساب",
     logout: "تسجيل الخروج",
     connectedAs: "متصل بحساب:",
     loginPromptContrib: "يجب تسجيل الدخول بحساب Google لإرسال اقتراح جديد.",
     loading: "جاري التحميل...",
+    loadMore: "عرض المزيد",
     noParts: "لا توجد قطع غيار مطابقة للبحث حالياً.",
     noSuppliers: "لا يوجد موردون مطابقون للبحث حالياً.",
     noPending: "لا توجد اقتراحات في انتظار المصادقة حالياً.",
@@ -500,7 +550,7 @@ const translations = {
     descriptionOptional: "وصف إضافي (اختياري)",
     accept: "قبول ونشر",
     reject: "رفض",
-    imageError: "تعذر معالجة الصورة. يرجى اختيار صورة أخرى.",
+    imageError: "تعذر معالجة الصورة أو حجمها كبير جداً. يرجى اختيار صورة أخرى.",
     search: "بحث",
     topline: "منصة مستقلة لمجتمع ملاك سيارات شيري بالمغرب",
     navParts: "قطع الغيار",
@@ -532,29 +582,33 @@ const translations = {
     chooseModel: "اختر الموديل",
     chooseCategory: "اختر الصنف",
     partPhoto: "صورة القطعة",
-    photoHelp: "اختر صورة واضحة، سيتم ضغطها تلقائياً قبل الإرسال.",
-    yourPhone: "رقم هاتفك للتواصل (اختياري)",
+    supplierPhoto: "صورة المحل أو البطاقة (اختياري)",
+    photoHelp: "صورة واضحة، سيتم ضغطها تلقائياً بصيغة WebP خفيفة قبل الإرسال.",
+    yourPhone: "رقم هاتفك للتواصل (اختياري - يظهر للمسؤول فقط)",
     yourCity: "مدينتك (اختياري)",
     chooseCity: "اختر المدينة",
     sendSuggestion: "إرسال الاقتراح",
     addSupplierTitle: "اقترح مورداً أو محلاً",
-    addSupplierSub: "شارك معلومات محل أو مورد قطع غيار شيري في مدينتك.",
+    addSupplierSub: "شارك معلومات وصورة محل أو مورد قطع غيار شيري في مدينتك.",
     shopName: "اسم المحل أو المورد",
     adminTitle: "فضاء الحساب والمسؤول",
     adminSub: "تسجيل الدخول ومراجعة الاقتراحات المنتظرة.",
     pendingParts: "قطع تنتظر المصادقة",
     pendingSuppliers: "موردون ينتظرون المصادقة",
-    submitterPhone: "هاتف المساهم",
+    submitterPhone: "هاتف المساهم (خاص)",
     footer: "منصة مجتمعية مستقلة لقطع غيار سيارات شيري بالمغرب (غير تابعة للوكيل الرسمي)."
   },
 
   fr: {
     pageTitle: "CHERY MOROCCO | Catalogue Pièces & Fournisseurs",
-    login: "Connexion avec Google",
+    login: "Continuer avec Google",
+    loginOther: "Choisir un autre compte Google",
+    switchAccount: "Changer de compte",
     logout: "Déconnexion",
     connectedAs: "Connecté en tant que :",
     loginPromptContrib: "Connectez-vous avec Google pour pouvoir envoyer une proposition.",
     loading: "Chargement...",
+    loadMore: "Afficher plus",
     noParts: "Aucune pièce ne correspond à votre recherche.",
     noSuppliers: "Aucun fournisseur ne correspond à votre recherche.",
     noPending: "Aucune proposition en attente de validation.",
@@ -580,7 +634,7 @@ const translations = {
     descriptionOptional: "Description complémentaire (optionnel)",
     accept: "Valider",
     reject: "Refuser",
-    imageError: "Impossible de traiter cette image. Essayez un autre fichier.",
+    imageError: "Impossible de traiter cette image ou fichier trop volumineux.",
     search: "Rechercher",
     topline: "Plateforme communautaire indépendante des propriétaires Chery au Maroc",
     navParts: "Pièces détachées",
@@ -612,19 +666,20 @@ const translations = {
     chooseModel: "Choisir un modèle",
     chooseCategory: "Choisir une catégorie",
     partPhoto: "Photo de la pièce",
-    photoHelp: "Photo claire recommandée (compression automatique avant envoi).",
-    yourPhone: "Votre téléphone (optionnel)",
+    supplierPhoto: "Photo du magasin ou carte de visite (optionnel)",
+    photoHelp: "Photo claire recommandée (compression WebP légère automatique avant envoi).",
+    yourPhone: "Votre téléphone (optionnel - visible uniquement par l'admin)",
     yourCity: "Votre ville (optionnel)",
     chooseCity: "Choisir une ville",
     sendSuggestion: "Envoyer la proposition",
     addSupplierTitle: "Proposer un fournisseur ou magasin",
-    addSupplierSub: "Partagez les coordonnées d'un vendeur de pièces Chery dans votre ville.",
+    addSupplierSub: "Partagez les coordonnées et la photo d'un vendeur de pièces Chery dans votre ville.",
     shopName: "Nom du magasin ou fournisseur",
     adminTitle: "Espace Compte & Administrateur",
     adminSub: "Connexion et modération des propositions en attente.",
     pendingParts: "Pièces en attente",
     pendingSuppliers: "Fournisseurs en attente",
-    submitterPhone: "Tél. contributeur",
+    submitterPhone: "Tél. contributeur (privé)",
     footer: "Plateforme communautaire indépendante pour pièces Chery au Maroc (non affiliée au distributeur officiel)."
   }
 };
@@ -655,8 +710,16 @@ function getCategoryLabel(catValue) {
   return found ? found[lang] : catValue;
 }
 
+function getOptimizedThumb(photoUrl) {
+  if (!photoUrl) return "";
+  if (photoUrl.includes("res.cloudinary.com") && photoUrl.includes("/upload/")) {
+    return photoUrl.replace("/upload/", "/upload/f_auto,q_auto:eco,w_420,c_limit/");
+  }
+  return photoUrl;
+}
+
 function populateSelects() {
-  // Models
+  // Modèles
   document.querySelectorAll(".model-select").forEach(select => {
     const current = select.value;
     const defaultKey = select.dataset.defaultI18n || "allModels";
@@ -665,7 +728,7 @@ function populateSelects() {
     select.value = current;
   });
 
-  // Categories
+  // Catégories
   document.querySelectorAll(".category-select").forEach(select => {
     const current = select.value;
     const defaultKey = select.dataset.defaultI18n || "allCategories";
@@ -674,10 +737,10 @@ function populateSelects() {
     select.value = current;
   });
 
-  // Cities (merge standard cities + any custom cities from existing Firestore suppliers)
+  // Villes (fusion des 30 villes standard + éventuelles villes personnalisées déjà chargées)
   const knownValues = new Set(MOROCCAN_CITIES.map(c => c.value));
   const extraCities = [];
-  allSuppliers.forEach(s => {
+  loadedSuppliers.forEach(s => {
     if (s.ville && !knownValues.has(s.ville)) {
       knownValues.add(s.ville);
       extraCities.push({ value: s.ville, ar: s.ville, fr: s.ville });
@@ -751,57 +814,221 @@ function whatsappLink(phone) {
   return "https://wa.me/" + formatPhone(phone);
 }
 
-async function compressImage(file) {
+// ============================================================================
+// 3. COMPRESSION WEBP HAUTE PERFORMANCE & UPLOAD HYBRIDE (CLOUDINARY / SECOURS)
+// ============================================================================
+async function processAndUploadPhoto(file) {
   if (!file) return "";
-  if (!file.type.startsWith("image/")) throw new Error("invalid_image");
-
-  const imageUrl = await new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-
-  const img = await new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = reject;
-    image.src = imageUrl;
-  });
-
-  const canvas = document.createElement("canvas");
-  const maxSize = 820;
-  let width = img.width;
-  let height = img.height;
-
-  if (width > maxSize || height > maxSize) {
-    const ratio = Math.min(maxSize / width, maxSize / height);
-    width = Math.round(width * ratio);
-    height = Math.round(height * ratio);
+  if (!file.type.startsWith("image/") || file.size > 15 * 1024 * 1024) {
+    throw new Error("invalid_image");
   }
 
-  canvas.width = width;
-  canvas.height = height;
+  const bitmapUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = bitmapUrl;
+    });
 
-  const context = canvas.getContext("2d");
-  context.drawImage(img, 0, 0, width, height);
+    const useCloudinary = Boolean(CLOUDINARY_CLOUD_NAME && CLOUDINARY_UPLOAD_PRESET);
+    // 900px sur CDN Cloudinary, 620px en secours WebP Firestore (~30-45 Ko)
+    const maxSize = useCloudinary ? 900 : 620;
+    const quality = useCloudinary ? 0.76 : 0.64;
 
-  return canvas.toDataURL("image/jpeg", 0.70);
+    let width = img.width;
+    let height = img.height;
+    if (width > maxSize || height > maxSize) {
+      const ratio = Math.min(maxSize / width, maxSize / height);
+      width = Math.round(width * ratio);
+      height = Math.round(height * ratio);
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    context.drawImage(img, 0, 0, width, height);
+
+    let mime = "image/webp";
+    let dataUrl = canvas.toDataURL(mime, quality);
+    if (!dataUrl.startsWith("data:image/webp")) {
+      mime = "image/jpeg";
+      dataUrl = canvas.toDataURL(mime, quality - 0.05);
+    }
+
+    if (useCloudinary) {
+      const blob = await (await fetch(dataUrl)).blob();
+      const formData = new FormData();
+      formData.append("file", blob, "chery-photo." + (mime === "image/webp" ? "webp" : "jpg"));
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+      const res = await fetch(
+        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+        { method: "POST", body: formData }
+      );
+      if (!res.ok) throw new Error("upload_failed");
+      const json = await res.json();
+      return json.secure_url;
+    }
+
+    // Garde-fou taille Firestore (< 90 Ko pour rester fluide et conforme aux Rules)
+    if (dataUrl.length > 92000) {
+      dataUrl = canvas.toDataURL(mime, 0.48);
+    }
+    if (dataUrl.length > 95000) throw new Error("invalid_image");
+    return dataUrl;
+  } finally {
+    URL.revokeObjectURL(bitmapUrl);
+  }
 }
 
-async function loadParts() {
+// ============================================================================
+// 4. CACHE DE SESSION & COMPTEURS SERVEUR ÉCONOMIQUES
+// ============================================================================
+function readSessionCache(key) {
   try {
-    const q = query(collection(db, "pieces"), where("statut", "==", "accepte"));
-    const snapshot = await getDocs(q);
-    allParts = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (Date.now() - parsed.ts > CACHE_TTL_MS) {
+      sessionStorage.removeItem(key);
+      return null;
+    }
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionCache(key, data) {
+  try {
+    sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+  } catch {
+    // Ignore si sessionStorage saturé
+  }
+}
+
+function clearCatalogCache() {
+  try {
+    Object.keys(sessionStorage)
+      .filter(k => k.startsWith("chery_cache_"))
+      .forEach(k => sessionStorage.removeItem(k));
+  } catch {}
+}
+
+async function loadCounts() {
+  const cached = readSessionCache("chery_cache_counts");
+  if (cached) {
+    if ($("partsCount")) $("partsCount").textContent = cached.parts;
+    if ($("suppliersCount")) $("suppliersCount").textContent = cached.suppliers;
+    return;
+  }
+  try {
+    const [pSnap, sSnap] = await Promise.all([
+      getCountFromServer(query(collection(db, "pieces"), where("statut", "==", "accepte"))),
+      getCountFromServer(query(collection(db, "fournisseurs"), where("statut", "==", "accepte")))
+    ]);
+    const counts = { parts: pSnap.data().count, suppliers: sSnap.data().count };
+    if ($("partsCount")) $("partsCount").textContent = counts.parts;
+    if ($("suppliersCount")) $("suppliersCount").textContent = counts.suppliers;
+    writeSessionCache("chery_cache_counts", counts);
+  } catch (err) {
+    console.warn("Count fallback:", err);
+  }
+}
+
+// ============================================================================
+// 5. CHARGEMENT PROGRESSIF (PAGINATION) DES PIÈCES & FOURNISSEURS
+// ============================================================================
+async function fetchPartsPage(reset = true) {
+  if (loadingParts) return;
+  loadingParts = true;
+
+  const model = $("partModel")?.value || "";
+  const category = $("partCategory")?.value || "";
+  const cacheKey = `chery_cache_parts_${model}_${category}`;
+
+  if (reset) {
+    loadedParts = [];
+    lastPartDoc = null;
+    hasMoreParts = false;
+    fullPartsSearchLoaded = false;
+
+    const cached = readSessionCache(cacheKey);
+    if (cached && !lastPartDoc) {
+      loadedParts = cached.items;
+      hasMoreParts = cached.hasMore;
+      loadingParts = false;
+      renderParts();
+      return;
+    }
+  }
+
+  // Si la première page venait du sessionStorage (lastPartDoc === null) et qu'on clique "Afficher plus",
+  // on recharge avec un curseur réel de 2 pages pour continuer proprement la pagination Firestore.
+  const fetchLimit = (!reset && !lastPartDoc) ? loadedParts.length + PAGE_SIZE : PAGE_SIZE;
+
+  try {
+    const constraints = [where("statut", "==", "accepte")];
+    if (model) constraints.push(where("modele", "==", model));
+    if (category) constraints.push(where("categorie", "==", category));
+    if (!reset && lastPartDoc) constraints.push(startAfter(lastPartDoc));
+    constraints.push(limit(fetchLimit));
+
+    const snapshot = await getDocs(query(collection(db, "pieces"), ...constraints));
+    const batch = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+
+    if (reset || !lastPartDoc) {
+      loadedParts = batch;
+    } else {
+      loadedParts = [...loadedParts, ...batch];
+    }
+
+    lastPartDoc = snapshot.docs[snapshot.docs.length - 1] || null;
+    hasMoreParts = snapshot.docs.length === fetchLimit;
+
+    if (reset) {
+      writeSessionCache(cacheKey, { items: loadedParts, hasMore: hasMoreParts });
+    }
     renderParts();
-    if ($("partsCount")) $("partsCount").textContent = allParts.length;
   } catch (error) {
     console.error("Parts loading:", error);
     if ($("partsResults")) {
       $("partsResults").innerHTML = `<div class="empty" style="grid-column:1/-1">${escapeHTML(T("error"))}</div>`;
     }
+  } finally {
+    loadingParts = false;
   }
+}
+
+// Lorsqu'un utilisateur clique sur le bouton "Rechercher" avec un mot-clé et qu'il reste des pages non chargées,
+// étend la recherche jusqu'à 120 fiches du filtre actif pour ne rater aucune référence.
+async function runDeepPartsSearch() {
+  const search = ($("partSearch")?.value || "").toLowerCase().trim();
+  if (search && hasMoreParts && !fullPartsSearchLoaded && !loadingParts) {
+    loadingParts = true;
+    try {
+      const model = $("partModel")?.value || "";
+      const category = $("partCategory")?.value || "";
+      const constraints = [where("statut", "==", "accepte")];
+      if (model) constraints.push(where("modele", "==", model));
+      if (category) constraints.push(where("categorie", "==", category));
+      constraints.push(limit(120));
+
+      const snapshot = await getDocs(query(collection(db, "pieces"), ...constraints));
+      loadedParts = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+      lastPartDoc = snapshot.docs[snapshot.docs.length - 1] || null;
+      hasMoreParts = snapshot.docs.length === 120;
+      fullPartsSearchLoaded = true;
+    } catch (e) {
+      console.error("Deep search parts:", e);
+    } finally {
+      loadingParts = false;
+    }
+  }
+  renderParts();
 }
 
 function renderParts() {
@@ -809,10 +1036,9 @@ function renderParts() {
   if (!container) return;
 
   const search = ($("partSearch")?.value || "").toLowerCase().trim();
-  const model = $("partModel")?.value || "";
-  const category = $("partCategory")?.value || "";
 
-  const filtered = allParts.filter(part => {
+  const filtered = loadedParts.filter(part => {
+    if (!search) return true;
     const text = [
       part.nomAr,
       part.nomFr,
@@ -822,11 +1048,13 @@ function renderParts() {
       part.description,
       part.ville
     ].join(" ").toLowerCase();
-
-    return (!search || text.includes(search))
-      && (!model || part.modele === model)
-      && (!category || part.categorie === category);
+    return text.includes(search);
   });
+
+  const moreWrap = $("partsLoadMoreWrap");
+  if (moreWrap) {
+    moreWrap.classList.toggle("hidden", !hasMoreParts);
+  }
 
   if (!filtered.length) {
     container.innerHTML = `<div class="empty" style="grid-column:1/-1">${escapeHTML(T("noParts"))}</div>`;
@@ -840,12 +1068,13 @@ function renderParts() {
     const secondaryName = lang === "fr"
       ? (part.nomAr && part.nomFr ? part.nomAr : "")
       : (part.nomFr && part.nomAr ? part.nomFr : "");
+    const thumb = getOptimizedThumb(part.photo);
 
     return `
       <article class="product">
         <div class="product-img">
           ${part.photo
-            ? `<img src="${escapeHTML(part.photo)}" alt="${escapeHTML(primaryName)}" loading="lazy" data-lightbox="${escapeHTML(part.photo)}">`
+            ? `<img src="${escapeHTML(thumb)}" alt="${escapeHTML(primaryName)}" loading="lazy" decoding="async" data-lightbox="${escapeHTML(part.photo)}">`
             : `<span class="no-img">${escapeHTML(T("noPhoto"))}</span>`}
         </div>
         <div class="product-body">
@@ -864,20 +1093,89 @@ function renderParts() {
   }).join("");
 }
 
-async function loadSuppliers() {
+async function fetchSuppliersPage(reset = true) {
+  if (loadingSuppliers) return;
+  loadingSuppliers = true;
+
+  const city = $("supplierCity")?.value || "";
+  const model = $("supplierModel")?.value || "";
+  const cacheKey = `chery_cache_suppliers_${city}_${model}`;
+
+  if (reset) {
+    loadedSuppliers = [];
+    lastSupplierDoc = null;
+    hasMoreSuppliers = false;
+    fullSuppliersSearchLoaded = false;
+
+    const cached = readSessionCache(cacheKey);
+    if (cached && !lastSupplierDoc) {
+      loadedSuppliers = cached.items;
+      hasMoreSuppliers = cached.hasMore;
+      loadingSuppliers = false;
+      populateSelects();
+      renderSuppliers();
+      return;
+    }
+  }
+
+  const fetchLimit = (!reset && !lastSupplierDoc) ? loadedSuppliers.length + PAGE_SIZE : PAGE_SIZE;
+
   try {
-    const q = query(collection(db, "fournisseurs"), where("statut", "==", "accepte"));
-    const snapshot = await getDocs(q);
-    allSuppliers = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    const constraints = [where("statut", "==", "accepte")];
+    if (city) constraints.push(where("ville", "==", city));
+    // Note : on filtre le modèle fournisseur côté client également pour inclure les fournisseurs "Tous les modèles" ("")
+    if (!reset && lastSupplierDoc) constraints.push(startAfter(lastSupplierDoc));
+    constraints.push(limit(fetchLimit));
+
+    const snapshot = await getDocs(query(collection(db, "fournisseurs"), ...constraints));
+    const batch = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+
+    if (reset || !lastSupplierDoc) {
+      loadedSuppliers = batch;
+    } else {
+      loadedSuppliers = [...loadedSuppliers, ...batch];
+    }
+
+    lastSupplierDoc = snapshot.docs[snapshot.docs.length - 1] || null;
+    hasMoreSuppliers = snapshot.docs.length === fetchLimit;
+
+    if (reset) {
+      writeSessionCache(cacheKey, { items: loadedSuppliers, hasMore: hasMoreSuppliers });
+    }
     populateSelects();
     renderSuppliers();
-    if ($("suppliersCount")) $("suppliersCount").textContent = allSuppliers.length;
   } catch (error) {
     console.error("Suppliers loading:", error);
     if ($("supplierResults")) {
       $("supplierResults").innerHTML = `<div class="empty" style="grid-column:1/-1">${escapeHTML(T("error"))}</div>`;
     }
+  } finally {
+    loadingSuppliers = false;
   }
+}
+
+async function runDeepSuppliersSearch() {
+  const search = ($("supplierSearch")?.value || "").toLowerCase().trim();
+  if (search && hasMoreSuppliers && !fullSuppliersSearchLoaded && !loadingSuppliers) {
+    loadingSuppliers = true;
+    try {
+      const city = $("supplierCity")?.value || "";
+      const constraints = [where("statut", "==", "accepte")];
+      if (city) constraints.push(where("ville", "==", city));
+      constraints.push(limit(120));
+
+      const snapshot = await getDocs(query(collection(db, "fournisseurs"), ...constraints));
+      loadedSuppliers = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+      lastSupplierDoc = snapshot.docs[snapshot.docs.length - 1] || null;
+      hasMoreSuppliers = snapshot.docs.length === 120;
+      fullSuppliersSearchLoaded = true;
+    } catch (e) {
+      console.error("Deep search suppliers:", e);
+    } finally {
+      loadingSuppliers = false;
+    }
+  }
+  renderSuppliers();
 }
 
 function renderSuppliers() {
@@ -885,10 +1183,9 @@ function renderSuppliers() {
   if (!container) return;
 
   const search = ($("supplierSearch")?.value || "").toLowerCase().trim();
-  const city = $("supplierCity")?.value || "";
   const model = $("supplierModel")?.value || "";
 
-  const filtered = allSuppliers.filter(supplier => {
+  const filtered = loadedSuppliers.filter(supplier => {
     const text = [
       supplier.nom,
       supplier.ville,
@@ -899,34 +1196,49 @@ function renderSuppliers() {
     ].join(" ").toLowerCase();
 
     return (!search || text.includes(search))
-      && (!city || supplier.ville === city)
       && (!model || !supplier.modele || supplier.modele === model);
   });
+
+  const moreWrap = $("suppliersLoadMoreWrap");
+  if (moreWrap) {
+    moreWrap.classList.toggle("hidden", !hasMoreSuppliers);
+  }
 
   if (!filtered.length) {
     container.innerHTML = `<div class="empty" style="grid-column:1/-1">${escapeHTML(T("noSuppliers"))}</div>`;
     return;
   }
 
-  container.innerHTML = filtered.map(supplier => `
-    <article class="supplier">
-      <div class="supplier-body">
-        <div class="pills">
-          <span class="pill">${escapeHTML(getCityLabel(supplier.ville))}</span>
-          <span class="pill pill-dark">${escapeHTML(supplier.modele || T("allModels"))}</span>
+  container.innerHTML = filtered.map(supplier => {
+    const thumb = getOptimizedThumb(supplier.photo);
+    return `
+      <article class="supplier">
+        ${supplier.photo ? `
+          <div class="product-img" style="height:150px">
+            <img src="${escapeHTML(thumb)}" alt="${escapeHTML(supplier.nom || "")}" loading="lazy" decoding="async" data-lightbox="${escapeHTML(supplier.photo)}">
+          </div>
+        ` : ""}
+        <div class="supplier-body">
+          <div class="pills">
+            <span class="pill">${escapeHTML(getCityLabel(supplier.ville))}</span>
+            <span class="pill pill-dark">${escapeHTML(supplier.modele || T("allModels"))}</span>
+          </div>
+          <h3>${escapeHTML(supplier.nom || "—")}</h3>
+          <p class="meta">📍 ${escapeHTML(supplier.adresse || "-")}</p>
+          <p class="meta">📞 <b>${escapeHTML(supplier.telephone || "-")}</b></p>
+          <div class="supplier-actions">
+            <a class="btn btn-dark" href="tel:${escapeHTML(supplier.telephone || "")}">📞 ${escapeHTML(T("call"))}</a>
+            <a class="btn btn-green" href="${escapeHTML(whatsappLink(supplier.telephone))}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+          </div>
         </div>
-        <h3>${escapeHTML(supplier.nom || "—")}</h3>
-        <p class="meta">📍 ${escapeHTML(supplier.adresse || "-")}</p>
-        <p class="meta">📞 <b>${escapeHTML(supplier.telephone || "-")}</b></p>
-        <div class="supplier-actions">
-          <a class="btn btn-dark" href="tel:${escapeHTML(supplier.telephone || "")}">📞 ${escapeHTML(T("call"))}</a>
-          <a class="btn btn-green" href="${escapeHTML(whatsappLink(supplier.telephone))}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
-        </div>
-      </div>
-    </article>
-  `).join("");
+      </article>
+    `;
+  }).join("");
 }
 
+// ============================================================================
+// 6. SOUMISSIONS SÉCURISÉES (AVEC PHOTO FOURNISSEUR & CONTACT PRIVÉ ISOLÉ)
+// ============================================================================
 async function submitPart(event) {
   event.preventDefault();
   hideMessage("partMessage");
@@ -945,12 +1257,13 @@ async function submitPart(event) {
     const reference = $("partReference")?.value.trim() || "";
     const modele = $("partFormModel")?.value || "";
     const categorie = $("partFormCategory")?.value || "";
+    const submitterPhone = $("partSubmitter")?.value.trim() || "";
 
     if (!nomAr && !nomFr) throw new Error("name_required");
     if (!reference || !modele || !categorie) throw new Error("required_fields");
 
     const file = $("partPhoto")?.files?.[0];
-    const photo = file ? await compressImage(file) : "";
+    const photo = file ? await processAndUploadPhoto(file) : "";
 
     const data = {
       nomAr,
@@ -960,13 +1273,27 @@ async function submitPart(event) {
       categorie,
       photo,
       description: $("partDescription")?.value.trim() || "",
-      submitter: $("partSubmitter")?.value.trim() || "",
       ville: $("partSubmitCity")?.value || "",
       statut: "en_attente",
-      dateCreation: new Date().toISOString()
+      dateCreation: new Date().toISOString(),
+      uid: auth.currentUser.uid
     };
 
-    await addDoc(collection(db, "pieces"), data);
+    const docRef = await addDoc(collection(db, "pieces"), data);
+
+    // Sauvegarde du numéro privé du contributeur dans une sous-collection réservée à l'admin
+    if (submitterPhone) {
+      try {
+        await setDoc(doc(db, "pieces", docRef.id, "private", "contact"), {
+          submitter: submitterPhone,
+          email: auth.currentUser.email || "",
+          uid: auth.currentUser.uid
+        });
+      } catch (privErr) {
+        console.warn("Private contact note:", privErr);
+      }
+    }
+
     $("partForm")?.reset();
     showMessage("partMessage", T("sent"), true);
     if (isAdmin && currentPendingTab === "pieces") loadPending("pieces");
@@ -975,7 +1302,7 @@ async function submitPart(event) {
     const msg =
       error.message === "name_required" ? T("nameRequired") :
       error.message === "required_fields" ? T("requiredFields") :
-      error.message === "invalid_image" ? T("imageError") :
+      (error.message === "invalid_image" || error.message === "upload_failed") ? T("imageError") :
       T("error") + " (" + (error.code || error.message || "unknown") + ")";
     showMessage("partMessage", msg, false);
   } finally {
@@ -996,19 +1323,30 @@ async function submitSupplier(event) {
   if (button) button.disabled = true;
 
   try {
-    const data = {
-      nom: $("supplierName")?.value.trim() || "",
-      telephone: $("supplierPhone")?.value.trim() || "",
-      adresse: $("supplierAddress")?.value.trim() || "",
-      ville: $("supplierFormCity")?.value || "",
-      modele: $("supplierFormModel")?.value || "",
-      statut: "en_attente",
-      dateCreation: new Date().toISOString()
-    };
+    const nom = $("supplierName")?.value.trim() || "";
+    const telephone = $("supplierPhone")?.value.trim() || "";
+    const adresse = $("supplierAddress")?.value.trim() || "";
+    const ville = $("supplierFormCity")?.value || "";
+    const modele = $("supplierFormModel")?.value || "";
 
-    if (!data.nom || !data.telephone || !data.adresse || !data.ville) {
+    if (!nom || !telephone || !adresse || !ville) {
       throw new Error("required_fields");
     }
+
+    const file = $("supplierPhoto")?.files?.[0];
+    const photo = file ? await processAndUploadPhoto(file) : "";
+
+    const data = {
+      nom,
+      telephone,
+      adresse,
+      ville,
+      modele,
+      photo,
+      statut: "en_attente",
+      dateCreation: new Date().toISOString(),
+      uid: auth.currentUser.uid
+    };
 
     await addDoc(collection(db, "fournisseurs"), data);
     $("supplierForm")?.reset();
@@ -1018,6 +1356,7 @@ async function submitSupplier(event) {
     console.error("Supplier submission:", error);
     const msg =
       error.message === "required_fields" ? T("requiredFields") :
+      (error.message === "invalid_image" || error.message === "upload_failed") ? T("imageError") :
       T("error") + " (" + (error.code || error.message || "unknown") + ")";
     showMessage("supplierMessage", msg, false);
   } finally {
@@ -1025,6 +1364,9 @@ async function submitSupplier(event) {
   }
 }
 
+// ============================================================================
+// 7. AUTHENTIFICATION & PANNEAU DE MODÉRATION ADMIN
+// ============================================================================
 async function checkAdmin(user) {
   if (!user) {
     isAdmin = false;
@@ -1042,6 +1384,20 @@ async function checkAdmin(user) {
   }
 }
 
+function buildGoogleChoiceButtons(compact = false) {
+  const sizeStyle = compact ? ' style="padding:8px 13px;font-size:12px"' : '';
+  return `
+    <div class="auth-choices">
+      <button class="btn btn-dark js-login-btn" data-auth-mode="select" type="button"${sizeStyle}>
+        Google · <span>${escapeHTML(T("login"))}</span>
+      </button>
+      <button class="btn btn-outline js-login-btn" data-auth-mode="other" type="button"${sizeStyle}>
+        <span>${escapeHTML(T("loginOther"))}</span>
+      </button>
+    </div>
+  `;
+}
+
 function renderContribAuthBanner(containerId) {
   const box = $(containerId);
   if (!box) return;
@@ -1049,13 +1405,14 @@ function renderContribAuthBanner(containerId) {
   if (currentUser) {
     box.innerHTML = `
       <span>✅ ${escapeHTML(T("connectedAs"))} <b>${escapeHTML(currentUser.displayName || currentUser.email || "")}</b></span>
+      <button class="btn btn-outline js-login-btn" data-auth-mode="other" type="button" style="padding:7px 12px;font-size:12px">
+        ${escapeHTML(T("switchAccount"))}
+      </button>
     `;
   } else {
     box.innerHTML = `
       <span>🔒 ${escapeHTML(T("loginPromptContrib"))}</span>
-      <button class="btn btn-dark js-login-btn" type="button" style="padding:8px 13px;font-size:12px">
-        Google · ${escapeHTML(T("login"))}
-      </button>
+      ${buildGoogleChoiceButtons(true)}
     `;
   }
 }
@@ -1072,21 +1429,20 @@ function updateAuthDisplay(user) {
       authArea.innerHTML = `
         <div class="auth-banner" style="margin-bottom:0">
           <span>👤 ${escapeHTML(T("connectedAs"))} <b>${escapeHTML(user.displayName || user.email || "")}</b></span>
-          <button class="btn btn-outline" id="logoutBtn" type="button" style="padding:8px 14px;font-size:12px">${escapeHTML(T("logout"))}</button>
+          <div class="auth-choices">
+            <button class="btn btn-outline js-login-btn" data-auth-mode="other" type="button" style="padding:8px 14px;font-size:12px">${escapeHTML(T("loginOther"))}</button>
+            <button class="btn btn-outline" id="logoutBtn" type="button" style="padding:8px 14px;font-size:12px">${escapeHTML(T("logout"))}</button>
+          </div>
         </div>
       `;
       $("logoutBtn")?.addEventListener("click", logout);
     } else {
-      authArea.innerHTML = `
-        <button class="btn btn-dark js-login-btn" type="button">
-          Google · <span>${escapeHTML(T("login"))}</span>
-        </button>
-      `;
+      authArea.innerHTML = buildGoogleChoiceButtons(false);
     }
   }
 
   document.querySelectorAll(".js-login-btn").forEach(btn => {
-    btn.onclick = login;
+    btn.onclick = () => login(btn.dataset.authMode || "select");
   });
 
   if (adminArea) {
@@ -1098,11 +1454,21 @@ function updateAuthDisplay(user) {
   }
 }
 
-async function login() {
+async function login(mode = "select") {
   try {
+    // Configure explicitement le sélecteur de comptes Google afin de ne jamais imposer
+    // automatiquement le compte par défaut actif dans Chrome ou le navigateur.
+    provider.setCustomParameters({
+      prompt: "select_account"
+    });
+
     await signInWithPopup(auth, provider);
   } catch (error) {
-    console.error("Login:", error);
+    // Ignore la fermeture volontaire de la fenêtre popup par l'utilisateur
+    if (error && (error.code === "auth/popup-closed-by-user" || error.code === "auth/cancelled-popup-request")) {
+      return;
+    }
+    console.error("Login (" + mode + "):", error);
     alert(T("error") + " (" + (error.code || error.message) + ")");
   }
 }
@@ -1136,7 +1502,7 @@ async function loadPending(type) {
 
   try {
     const snapshot = await getDocs(
-      query(collection(db, type), where("statut", "==", "en_attente"))
+      query(collection(db, type), where("statut", "==", "en_attente"), limit(30))
     );
 
     if (snapshot.empty) {
@@ -1144,23 +1510,33 @@ async function loadPending(type) {
       return;
     }
 
-    container.innerHTML = snapshot.docs.map(item => {
+    const items = await Promise.all(snapshot.docs.map(async item => {
       const d = item.data();
+      let privatePhone = d.submitter || ""; // Rétrocompatibilité anciens documents
+      if (type === "pieces" && !privatePhone) {
+        try {
+          const privSnap = await getDoc(doc(db, "pieces", item.id, "private", "contact"));
+          if (privSnap.exists()) privatePhone = privSnap.data().submitter || "";
+        } catch {}
+      }
+      return { id: item.id, d, privatePhone };
+    }));
 
+    container.innerHTML = items.map(({ id, d, privatePhone }) => {
       if (type === "pieces") {
         const title = [d.nomAr, d.nomFr].filter(Boolean).join(" / ") || "—";
         return `
           <article class="admin-item ${d.photo ? "" : "no-thumb"}">
-            ${d.photo ? `<img class="admin-thumb" src="${escapeHTML(d.photo)}" alt="${escapeHTML(title)}" data-lightbox="${escapeHTML(d.photo)}">` : ""}
+            ${d.photo ? `<img class="admin-thumb" src="${escapeHTML(getOptimizedThumb(d.photo))}" alt="${escapeHTML(title)}" data-lightbox="${escapeHTML(d.photo)}">` : ""}
             <div>
               <h3 style="margin:0 0 5px;font-size:15px">${escapeHTML(title)}</h3>
               <p class="meta">${escapeHTML(T("reference"))} : <b>${escapeHTML(d.reference || "-")}</b> • ${escapeHTML(T("model"))} : <b>${escapeHTML(d.modele || "-")}</b> • ${escapeHTML(T("category"))} : ${escapeHTML(getCategoryLabel(d.categorie))}</p>
               ${d.ville ? `<p class="meta">${escapeHTML(T("city"))} : ${escapeHTML(getCityLabel(d.ville))}</p>` : ""}
-              ${d.submitter ? `<p class="meta">${escapeHTML(T("submitterPhone"))} : <b>${escapeHTML(d.submitter)}</b></p>` : ""}
+              ${privatePhone ? `<p class="meta">${escapeHTML(T("submitterPhone"))} : <b>${escapeHTML(privatePhone)}</b></p>` : ""}
               ${d.description ? `<p class="meta">${escapeHTML(d.description)}</p>` : ""}
               <div class="admin-actions">
-                <button class="btn btn-green" type="button" data-action="accept" data-type="pieces" data-id="${escapeHTML(item.id)}">✓ ${escapeHTML(T("accept"))}</button>
-                <button class="btn btn-outline" type="button" data-action="reject" data-type="pieces" data-id="${escapeHTML(item.id)}">✕ ${escapeHTML(T("reject"))}</button>
+                <button class="btn btn-green" type="button" data-action="accept" data-type="pieces" data-id="${escapeHTML(id)}">✓ ${escapeHTML(T("accept"))}</button>
+                <button class="btn btn-outline" type="button" data-action="reject" data-type="pieces" data-id="${escapeHTML(id)}">✕ ${escapeHTML(T("reject"))}</button>
               </div>
             </div>
           </article>
@@ -1168,14 +1544,15 @@ async function loadPending(type) {
       }
 
       return `
-        <article class="admin-item no-thumb">
+        <article class="admin-item ${d.photo ? "" : "no-thumb"}">
+          ${d.photo ? `<img class="admin-thumb" src="${escapeHTML(getOptimizedThumb(d.photo))}" alt="${escapeHTML(d.nom || "")}" data-lightbox="${escapeHTML(d.photo)}">` : ""}
           <div>
             <h3 style="margin:0 0 5px;font-size:15px">${escapeHTML(d.nom || "—")}</h3>
             <p class="meta">📞 <b>${escapeHTML(d.telephone || "-")}</b> • ${escapeHTML(T("city"))} : <b>${escapeHTML(getCityLabel(d.ville))}</b></p>
             <p class="meta">📍 ${escapeHTML(d.adresse || "-")} • ${escapeHTML(T("model"))} : ${escapeHTML(d.modele || T("allModels"))}</p>
             <div class="admin-actions">
-              <button class="btn btn-green" type="button" data-action="accept" data-type="fournisseurs" data-id="${escapeHTML(item.id)}">✓ ${escapeHTML(T("accept"))}</button>
-              <button class="btn btn-outline" type="button" data-action="reject" data-type="fournisseurs" data-id="${escapeHTML(item.id)}">✕ ${escapeHTML(T("reject"))}</button>
+              <button class="btn btn-green" type="button" data-action="accept" data-type="fournisseurs" data-id="${escapeHTML(id)}">✓ ${escapeHTML(T("accept"))}</button>
+              <button class="btn btn-outline" type="button" data-action="reject" data-type="fournisseurs" data-id="${escapeHTML(id)}">✕ ${escapeHTML(T("reject"))}</button>
             </div>
           </div>
         </article>
@@ -1200,16 +1577,22 @@ async function moderateItem(type, id, action) {
     await updateDoc(doc(db, type, id), {
       statut: accepted ? "accepte" : "refuse"
     });
-    await loadPending(type);
-    await loadParts();
-    await loadSuppliers();
+    clearCatalogCache();
+    await Promise.all([
+      loadPending(type),
+      loadCounts(),
+      fetchPartsPage(true),
+      fetchSuppliersPage(true)
+    ]);
   } catch (error) {
     console.error("Moderation:", error);
     alert(T("error") + " (" + (error.code || error.message) + ")");
   }
 }
 
-// Lightbox events
+// ============================================================================
+// 8. ÉVÉNEMENTS UI, RECHERCHE & INITIALISATION
+// ============================================================================
 document.addEventListener("click", event => {
   const img = event.target.closest("[data-lightbox]");
   if (img) {
@@ -1232,15 +1615,25 @@ $("langBtn")?.addEventListener("click", () => {
 $("partForm")?.addEventListener("submit", submitPart);
 $("supplierForm")?.addEventListener("submit", submitSupplier);
 
-$("searchPartsBtn")?.addEventListener("click", renderParts);
+// Recherche & filtres Pièces
+$("partModel")?.addEventListener("change", () => fetchPartsPage(true));
+$("partCategory")?.addEventListener("change", () => fetchPartsPage(true));
 $("partSearch")?.addEventListener("input", renderParts);
-$("partModel")?.addEventListener("change", renderParts);
-$("partCategory")?.addEventListener("change", renderParts);
+$("partSearch")?.addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); runDeepPartsSearch(); }
+});
+$("searchPartsBtn")?.addEventListener("click", runDeepPartsSearch);
+$("loadMorePartsBtn")?.addEventListener("click", () => fetchPartsPage(false));
 
-$("searchSuppliersBtn")?.addEventListener("click", renderSuppliers);
-$("supplierSearch")?.addEventListener("input", renderSuppliers);
-$("supplierCity")?.addEventListener("change", renderSuppliers);
+// Recherche & filtres Fournisseurs
+$("supplierCity")?.addEventListener("change", () => fetchSuppliersPage(true));
 $("supplierModel")?.addEventListener("change", renderSuppliers);
+$("supplierSearch")?.addEventListener("input", renderSuppliers);
+$("supplierSearch")?.addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); runDeepSuppliersSearch(); }
+});
+$("searchSuppliersBtn")?.addEventListener("click", runDeepSuppliersSearch);
+$("loadMoreSuppliersBtn")?.addEventListener("click", () => fetchSuppliersPage(false));
 
 $("pendingPartsBtn")?.addEventListener("click", () => switchPendingTab("pieces"));
 $("pendingSuppliersBtn")?.addEventListener("click", () => switchPendingTab("fournisseurs"));
@@ -1259,8 +1652,9 @@ onAuthStateChanged(auth, async user => {
 });
 
 setLanguage();
-loadParts();
-loadSuppliers();
+loadCounts();
+fetchPartsPage(true);
+fetchSuppliersPage(true);
 </script>
 <script>
 if ("serviceWorker" in navigator) {
