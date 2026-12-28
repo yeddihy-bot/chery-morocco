@@ -1,9 +1,8 @@
-
 {
-  "name": "CHERY Accessoires",
-  "short_name": "CHERY",
-  "description": "دليل قطع غيار وإكسسوارات سيارات شيري بالمغرب",
-  "start_url": "./",
+  "name": "CHERY MOROCCO - Accessoires & Pièces",
+  "short_name": "CHERY Maroc",
+  "description": "دليل قطع غيار وإكسسوارات وموردي سيارات شيري بالمغرب",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
