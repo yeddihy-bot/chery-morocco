@@ -27,7 +27,7 @@ import {
 // =====================================================
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCL9h9e7vShusgOlhCxmyq7KJ9RawpT4OU",
+  apiKey: "AIzaSyCLSh9e7vShusgOlhCxmyq7KJ9RawpT4OU",
   authDomain: "chery-morocco-staging.firebaseapp.com",
   projectId: "chery-morocco-staging",
   storageBucket: "chery-morocco-staging.firebasestorage.app",
