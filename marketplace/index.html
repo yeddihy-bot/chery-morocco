@@ -1,1 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18232F">
+  <meta name="description" content="CHERY MOROCCO - Marketplace لقطع غيار وإكسسوارات شيري بالمغرب">
+  <title>CHERY MOROCCO | Marketplace</title>
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
+  <header class="site-header">
+    <a class="brand" href="./">
+      <span class="brand-mark">CHERY</span>
+      <span class="brand-name">MOROCCO</span>
+    </a>
+
+    <nav class="main-nav">
+      <a href="#home" data-i18n="home">الرئيسية</a>
+      <a href="#products" data-i18n="products">المنتجات</a>
+      <a href="#stores" data-i18n="stores">المتاجر</a>
+    </nav>
+
+    <div class="header-actions">
+      <select id="language" aria-label="Language">
+        <option value="ar">العربية</option>
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+      </select>
+      <button id="loginBtn" class="btn btn-outline" type="button" data-i18n="login">تسجيل الدخول</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">CHERY MOROCCO MARKETPLACE</p>
+        <h1 data-i18n="heroTitle">كل ما تحتاجه لسيارتك شيري في مكان واحد</h1>
+        <p data-i18n="heroText">اكتشف قطع الغيار والإكسسوارات والمتاجر في جميع أنحاء المغرب.</p>
+
+        <div class="hero-actions">
+          <a href="#products" class="btn btn-primary" data-i18n="browse">اكتشف المنتجات</a>
+          <button id="sellerBtn" class="btn btn-light" type="button" data-i18n="openStore">افتح متجرك</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="search-section">
+      <input id="searchInput" type="search" placeholder="ابحث عن قطعة أو مرجع..." data-i18n-placeholder="search" autocomplete="off">
+      <select id="modelFilter">
+        <option value="" data-i18n="allModels">جميع الموديلات</option>
+      </select>
+      <select id="cityFilter">
+        <option value="" data-i18n="allCities">جميع المدن</option>
+      </select>
+      <button id="searchBtn" class="btn btn-primary" type="button" data-i18n="searchBtn">بحث</button>
+    </section>
+
+    <section id="products" class="content-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">MARKETPLACE</p>
+          <h2 data-i18n="latestProducts">أحدث المنتجات</h2>
+        </div>
+        <span class="currency">MAD</span>
+      </div>
+
+      <div id="productsGrid" class="products-grid">
+        <div class="empty-state" data-i18n="loading">جاري تحميل المنتجات...</div>
+      </div>
+
+      <div id="loadMoreOffersWrap" class="load-more-wrap hidden">
+        <button id="loadMoreOffersBtn" class="btn btn-outline-dark" type="button" data-i18n="loadMore">عرض المزيد</button>
+      </div>
+    </section>
+
+    <section id="stores" class="content-section stores-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">OUR SELLERS</p>
+          <h2 data-i18n="ourStores">متاجر الموردين</h2>
+        </div>
+      </div>
+      <div id="storesGrid" class="stores-grid">
+        <div class="empty-state" data-i18n="storesLoading">جاري تحميل المتاجر...</div>
+      </div>
+
+      <div id="loadMoreStoresWrap" class="load-more-wrap hidden">
+        <button id="loadMoreStoresBtn" class="btn btn-outline-dark" type="button" data-i18n="loadMore">عرض المزيد</button>
+      </div>
+    </section>
+
+    <section class="seller-banner">
+      <div>
+        <h2 data-i18n="sellerTitle">هل أنت مورد لقطع غيار شيري؟</h2>
+        <p data-i18n="sellerText">أنشئ متجرك واعرض منتجاتك مباشرة للزبائن.</p>
+      </div>
+      <button id="sellerBannerBtn" class="btn btn-primary" type="button" data-i18n="startNow">ابدأ الآن</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="brand-mark">CHERY MOROCCO</div>
+    <p>© 2026 CHERY MOROCCO — Marketplace</p>
+    <p data-i18n="footerText">التواصل والبيع مباشرة بين الزبون والمورد.</p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
