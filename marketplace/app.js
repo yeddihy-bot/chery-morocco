@@ -334,6 +334,12 @@ async function adminAction(action,id){
   notify(tr("saved"));await loadAdminTab(adminTab);await loadOffers();await loadStores();
  }catch(e){console.error(e);notify(tr("failed")+e.message);}
 }
+// INITIALIZE MARKETPLACE
+applyLanguage();
+
+loadStores().then(() => {
+  loadOffers();
+});
 onAuthStateChanged(auth,async u=>{
   user=u;
   isAdmin=false;
