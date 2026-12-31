@@ -159,6 +159,7 @@ function hideDashboard(){ $("#accountArea").classList.add("hidden");}
 async function openSellerArea(){
  if(!user){notify(tr("loginRequired"));await login();return;}
  showDashboard();
+  $("#dashboardTitle").textContent = tr("privateSpace");
  if(isAdmin){$("#dashboardTitle").textContent=tr("adminPanel");$("#adminWorkspace").classList.remove("hidden");$("#storeSetup").classList.add("hidden");$("#sellerWorkspace").classList.add("hidden");await loadAdminTab(adminTab);return;}
  $("#adminWorkspace").classList.add("hidden");
  try{
