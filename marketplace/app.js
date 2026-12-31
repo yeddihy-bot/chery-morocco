@@ -197,12 +197,23 @@ console.log("USER UID:", user.uid);
   f.reset();storeEditMode=false;syncStoreSubmitLabel();await openSellerArea();await loadStores();
  }catch(err){
  console.error("STORE ERROR:",err);
- alert(
-  "ERROR: "+err.message+
-  "\nCODE: "+err.code+
-  "\nUSER UID: "+user.uid+
-  "\nSTORE DATA: "+JSON.stringify(data,null,2)
- );
+
+ const details = document.createElement("pre");
+ details.style.cssText = "position:fixed;z-index:99999;top:10px;left:5%;width:90%;max-height:80vh;overflow:auto;background:#fff;color:#111;padding:15px;border:3px solid red;border-radius:10px;white-space:pre-wrap;direction:ltr;font-size:13px";
+
+ const safeData = {
+   ...data,
+   phone:"HIDDEN",
+   whatsapp:"HIDDEN"
+ };
+
+ details.textContent =
+   "ERROR: "+err.message+
+   "\nCODE: "+err.code+
+   "\nUSER UID: "+user.uid+
+   "\nSTORE DATA:\n"+JSON.stringify(safeData,null,2);
+
+ document.body.appendChild(details);
  notify(tr("failed")+err.message);
 }
 });
