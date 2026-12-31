@@ -5,3 +5,10 @@ html[dir=rtl] .main-nav{direction:rtl}
 @media(max-width:900px){.products-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stores-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr .7fr;padding-top:55px;padding-bottom:55px}.main-nav{gap:14px}}
 @media(max-width:650px){.site-header{flex-wrap:wrap;gap:10px;padding:12px 15px}.brand{margin-inline-end:auto}.main-nav{order:3;width:100%;justify-content:center;border-top:1px solid #ffffff1c;padding-top:8px}.header-actions select{max-width:105px}.header-actions .btn{padding:9px 11px;font-size:12px}.hero{display:block;padding:50px 22px 60px}.hero-art{min-height:130px;margin-top:15px}.hero-ring{width:210px;height:120px}.search-panel{grid-template-columns:1fr 1fr;margin-top:-25px}.search-panel input{grid-column:1/-1}.search-panel button{grid-column:1/-1}.section{padding:45px 16px}.products-grid,.stores-grid{grid-template-columns:1fr 1fr;gap:10px}.product-image{height:135px}.product-info{padding:11px}.product-info h3{font-size:14px}.seller-banner{margin:20px 16px 45px;padding:23px;display:block}.seller-banner .btn{margin-top:18px;width:100%}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.manage-item{align-items:flex-start;flex-direction:column}.manage-actions{width:100%}.manage-actions button{flex:1}.workspace-top{align-items:flex-start;flex-direction:column}.section-heading h2{font-size:23px}}
 @media(max-width:380px){.products-grid,.stores-grid{grid-template-columns:1fr}.main-nav{font-size:12px}}
+#accountName {
+  color: #18232f !important;
+}
+
+#accountEmail {
+  color: #687784 !important;
+}
