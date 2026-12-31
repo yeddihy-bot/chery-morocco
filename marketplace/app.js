@@ -180,7 +180,7 @@ $("#storeForm").addEventListener("submit",async e=>{
  if(!validPhone(phone)||!validPhone(wa))return notify("Invalid phone / WhatsApp");
  if(!safeHttps(logo))return notify("Logo must be HTTPS URL (max 500 chars)");
  const name=d.name.trim(),city=d.city;
- const data={ownerUid:user.uid,name,slug:slugify(name)+"-"+user.uid.slice(0,6),logo,description:(d.description||"").trim(),phone:phoneDigits(phone),whatsapp:phoneDigits(wa),city,address:d.address.trim(),coveredModels:models,specialty:d.specialty,deliveryMorocco:$("#storeForm [name=deliveryMorocco]").checked,verified:false,status:"active",createdAt:now,updatedAt:now};
+ const data={ownerUid:user.uid,name,slug:slugify(name)+"-"+user.uid.slice(0,6).toLowerCase(),logo,description:(d.description||"").trim(),phone:phoneDigits(phone),whatsapp:phoneDigits(wa),city,address:d.address.trim(),coveredModels:models,specialty:d.specialty,deliveryMorocco:$("#storeForm [name=deliveryMorocco]").checked,verified:false,status:"active",createdAt:now,updatedAt:now};
  try{
   if(myStore){
    const {ownerUid,status,verified,createdAt,...editable}=data;
