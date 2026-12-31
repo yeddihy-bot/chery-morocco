@@ -27,7 +27,16 @@
     <select id="language" aria-label="Language">
       <option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option>
     </select>
-    <button id="loginBtn" class="btn btn-dark">تسجيل الدخول</button>
+    <div id="accountStatus" hidden style="align-items:center;gap:8px;padding:6px 10px;border:1px solid #dce5e9;border-radius:12px;background:#fff;max-width:230px">
+  <img id="accountPhoto" src="" alt="" hidden
+       style="width:34px;height:34px;border-radius:50%;object-fit:cover">
+  <div style="min-width:0">
+    <div id="accountName" style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+    <div id="accountEmail" style="font-size:11px;color:#687784;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+    <div id="accountConnected" style="font-size:11px;color:#16834a">● متصل الآن</div>
+  </div>
+</div>
+<button id="loginBtn" class="btn btn-dark">تسجيل الدخول</button>
   </div>
 </header>
 
