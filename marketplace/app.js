@@ -195,7 +195,16 @@ console.log("USER UID:", user.uid);
    notify(tr("storeCreated"));
   }
   f.reset();storeEditMode=false;syncStoreSubmitLabel();await openSellerArea();await loadStores();
- }catch(err){console.error(err);notify(tr("failed")+err.message);}
+ }catch(err){
+ console.error("STORE ERROR:",err);
+ alert(
+  "ERROR: "+err.message+
+  "\nCODE: "+err.code+
+  "\nUSER UID: "+user.uid+
+  "\nSTORE DATA: "+JSON.stringify(data,null,2)
+ );
+ notify(tr("failed")+err.message);
+}
 });
 $("#offerForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!user||!myStore)return;
