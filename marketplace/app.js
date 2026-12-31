@@ -1,31 +1,13 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-
 import {
-  getAuth,
-  GoogleAuthProvider,
-  signInWithPopup,
-  signOut,
-  onAuthStateChanged
+  getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-
 import {
-  getFirestore,
-  collection,
-  query,
-  where,
-  limit,
-  startAfter,
-  getDocs,
-  doc,
-  getDoc,
-  setDoc,
-  updateDoc
+  getFirestore, collection, doc, getDoc, getDocs, query, where, limit,
+  orderBy, setDoc, updateDoc, addDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-// =====================================================
-// 1. FIREBASE STAGING CONFIGURATION
-// =====================================================
-
+/* CHERY MOROCCO STAGING - keep this project separate from the old production project. */
 const firebaseConfig = {
   apiKey: "AIzaSyCLSh9e7vShusgOlhCxmyq7KJ9RawpT4OU",
   authDomain: "chery-morocco-staging.firebaseapp.com",
@@ -34,777 +16,298 @@ const firebaseConfig = {
   messagingSenderId: "222116169691",
   appId: "1:222116169691:web:13a56114d7ed8cf5e949fe"
 };
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-
-// Plafonds alignes sur la limite Firestore des 20 appels get() dans allow list :
-// - offers : 8 offres max * 2 get() (activeUser + activeStore) + 2 (isAdmin) = 18 <= 20
-// - stores : 16 boutiques max * 1 get() (activeUser) + 2 (isAdmin) = 18 <= 20
-const OFFERS_PAGE_LIMIT = 8;
-const STORES_PAGE_LIMIT = 16;
-
-// =====================================================
-// 2. TRANSLATIONS (AR / FR / EN)
-// =====================================================
-
-const translations = {
-  ar: {
-    home: "الرئيسية",
-    products: "المنتجات",
-    stores: "المتاجر",
-    login: "تسجيل الدخول",
-    logout: "تسجيل الخروج",
-    heroTitle: "كل ما تحتاجه لسيارتك شيري في مكان واحد",
-    heroText: "اكتشف قطع الغيار والإكسسوارات والمتاجر في جميع أنحاء المغرب.",
-    browse: "اكتشف المنتجات",
-    openStore: "افتح متجرك",
-    search: "ابحث عن قطعة أو مرجع...",
-    allModels: "جميع الموديلات",
-    allCities: "جميع المدن",
-    searchBtn: "بحث",
-    latestProducts: "أحدث المنتجات",
-    ourStores: "متاجر الموردين",
-    loading: "جاري تحميل المنتجات...",
-    storesLoading: "جاري تحميل المتاجر...",
-    loadMore: "عرض المزيد",
-    sellerTitle: "هل أنت مورد لقطع غيار شيري؟",
-    sellerText: "أنشئ متجرك واعرض منتجاتك مباشرة للزبائن.",
-    startNow: "ابدأ الآن",
-    footerText: "التواصل والبيع مباشرة بين الزبون والمورد.",
-    noProducts: "لا توجد منتجات متاحة حالياً.",
-    noStores: "لا توجد متاجر متاحة حالياً.",
-    loginRequired: "يرجى تسجيل الدخول أولاً.",
-    loginError: "تعذر تسجيل الدخول. حاول مرة أخرى.",
-    loadingError: "تعذر تحميل البيانات. تحقق من الاتصال والصلاحيات.",
-    priceOnRequest: "السعر عند التواصل",
-    contact: "تواصل مع المورد",
-    verified: "موثق",
-    unknownStore: "متجر",
-    loginSuccess: "تم تسجيل الدخول بنجاح.",
-    admin: "الإدارة",
-    seller: "مساحة المورد"
-  },
-
-  fr: {
-    home: "Accueil",
-    products: "Produits",
-    stores: "Boutiques",
-    login: "Connexion",
-    logout: "Déconnexion",
-    heroTitle: "Tout pour votre Chery au même endroit",
-    heroText: "Découvrez les pièces, accessoires et boutiques partout au Maroc.",
-    browse: "Découvrir les produits",
-    openStore: "Ouvrir votre boutique",
-    search: "Rechercher une pièce ou une référence...",
-    allModels: "Tous les modèles",
-    allCities: "Toutes les villes",
-    searchBtn: "Rechercher",
-    latestProducts: "Derniers produits",
-    ourStores: "Boutiques des fournisseurs",
-    loading: "Chargement des produits...",
-    storesLoading: "Chargement des boutiques...",
-    loadMore: "Afficher plus",
-    sellerTitle: "Vous êtes fournisseur de pièces Chery ?",
-    sellerText: "Créez votre boutique et présentez vos produits aux clients.",
-    startNow: "Commencer",
-    footerText: "Contact et vente directement entre client et fournisseur.",
-    noProducts: "Aucun produit disponible pour le moment.",
-    noStores: "Aucune boutique disponible pour le moment.",
-    loginRequired: "Veuillez vous connecter d'abord.",
-    loginError: "Connexion impossible. Réessayez.",
-    loadingError: "Impossible de charger les données. Vérifiez les accès.",
-    priceOnRequest: "Prix sur demande",
-    contact: "Contacter le fournisseur",
-    verified: "Vérifié",
-    unknownStore: "Boutique",
-    loginSuccess: "Connexion réussie.",
-    admin: "Administration",
-    seller: "Espace fournisseur"
-  },
-
-  en: {
-    home: "Home",
-    products: "Products",
-    stores: "Stores",
-    login: "Sign in",
-    logout: "Sign out",
-    heroTitle: "Everything your Chery needs in one place",
-    heroText: "Discover spare parts, accessories and stores across Morocco.",
-    browse: "Explore products",
-    openStore: "Open your store",
-    search: "Search for a part or reference...",
-    allModels: "All models",
-    allCities: "All cities",
-    searchBtn: "Search",
-    latestProducts: "Latest products",
-    ourStores: "Supplier stores",
-    loading: "Loading products...",
-    storesLoading: "Loading stores...",
-    loadMore: "Load more",
-    sellerTitle: "Are you a Chery parts supplier?",
-    sellerText: "Create your store and showcase your products directly to customers.",
-    startNow: "Get started",
-    footerText: "Direct contact and sales between customers and suppliers.",
-    noProducts: "No products available at the moment.",
-    noStores: "No stores available at the moment.",
-    loginRequired: "Please sign in first.",
-    loginError: "Sign-in failed. Please try again.",
-    loadingError: "Unable to load data. Check connection and permissions.",
-    priceOnRequest: "Price on request",
-    contact: "Contact supplier",
-    verified: "Verified",
-    unknownStore: "Store",
-    loginSuccess: "Successfully signed in.",
-    admin: "Administration",
-    seller: "Supplier area"
-  }
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const nowISO = () => new Date().toISOString();
+const MODELS = ["Tiggo 2","Tiggo 2 Pro","Tiggo 3","Tiggo 3X","Tiggo 4","Tiggo 4 Pro","Tiggo 4 Cross","Tiggo 7","Tiggo 7 Pro","Tiggo 8","Tiggo 8 Pro","Tiggo 9","Arrizo 5","Arrizo 6","Himla","Autres"];
+const CITIES = ["Casablanca","Rabat","Kénitra","Tanger","Tétouan","Marrakech","Fès","Meknès","Agadir","Oujda","Nador","El Jadida","Safi","Béni Mellal","Khouribga","Settat","Laâyoune","Dakhla"];
+const CATEGORIES = ["Freinage","Filtration","Carrosserie","Éclairage","Moteur","Suspension","Électricité","Accessoires","Autres"];
+const I18N = {
+ ar:{navProducts:"المنتجات",navStores:"المتاجر",navSell:"بيع معنا",eyebrow:"منصة مستقلة لمجتمع شيري بالمغرب",heroTitle:"كل ما تحتاجه لسيارتك شيري، في مكان واحد",heroText:"اكتشف قطع الغيار والإكسسوارات، وتواصل مباشرة مع الموردين في مدينتك.",browse:"اكتشف المنتجات",searchPlaceholder:"ابحث باسم القطعة أو رقم OEM...",search:"بحث",market:"السوق",latestProducts:"أحدث المنتجات",loadMore:"عرض المزيد",network:"شبكة الموردين",partnerStores:"متاجر الموردين",sellerZone:"فضاء الموردين",sellerTitle:"عندك متجر أو كتبيع قطع شيري؟",sellerText:"أنشئ متجرك مجاناً، أضف منتجاتك وتواصل مباشرة مع الزبائن.",openSeller:"افتح فضاء المورد",login:"تسجيل الدخول",logout:"تسجيل الخروج",allModels:"كل الموديلات",allCities:"كل المدن",noProducts:"لا توجد منتجات منشورة حالياً.",noStores:"لا توجد متاجر منشورة حالياً.",loadingError:"تعذر تحميل البيانات. تحقق من الاتصال والصلاحيات.",contact:"تواصل عبر واتساب",priceOnRequest:"الثمن عند الطلب",verified:"موثق",unknownStore:"متجر",privateSpace:"فضاؤك الخاص",close:"إغلاق",createStore:"إنشاء المتجر",storeName:"اسم المتجر",city:"المدينة",address:"العنوان",phone:"الهاتف",whatsapp:"واتساب",specialty:"التخصص",newParts:"قطع جديدة",usedParts:"قطع مستعملة / تشليح",accessories:"إكسسوارات",mechanic:"ميكانيك",description:"الوصف",logoUrl:"رابط صورة المتجر (اختياري HTTPS)",coveredModels:"الموديلات التي تغطيها",delivery:"التوصيل لجميع مدن المغرب",saveStore:"إنشاء المتجر",updateStore:"حفظ التعديلات",editStore:"تعديل بيانات المتجر",addProduct:"إضافة منتج",titleAr:"اسم المنتج بالعربية",titleFr:"Nom du produit (français)",oem:"رقم OEM / المرجع",category:"الفئة",models:"موديلات شيري",price:"الثمن (درهم)",condition:"الحالة",original:"أصلي",aftermarket:"بديل",used:"مستعمل",availability:"التوفر",inStock:"متوفر",onOrder:"حسب الطلب",outOfStock:"غير متوفر",productCity:"مدينة توفر المنتج",photoUrl:"رابط صورة المنتج (HTTPS)",saveProduct:"حفظ المنتج",cancel:"إلغاء",myProducts:"منتجاتي",adminPanel:"لوحة الإدارة",offers:"المنتجات",stores:"المتاجر",users:"المستخدمون",reports:"التبليغات",edit:"تعديل",delete:"حذف",hide:"إخفاء",restore:"استعادة",suspend:"تعليق",activate:"تفعيل",verify:"توثيق",unverify:"إلغاء التوثيق",resolve:"حل",dismiss:"رفض",noItems:"لا توجد عناصر.",loginRequired:"سجل الدخول أولاً.",storeExists:"لديك متجر بالفعل.",storeCreated:"تم إنشاء المتجر.",saved:"تم الحفظ بنجاح.",failed:"تعذر تنفيذ العملية: ",confirmDelete:"هل تريد حذف المنتج؟",confirmSuspend:"هل تريد تغيير حالة الحساب/المتجر؟",disclaimer:"منصة مجتمعية مستقلة، غير تابعة رسمياً لشركة CHERY. البيع والتواصل يتمان مباشرة بين المشتري والمورد.",productCity:"مدينة توفر المنتج",storeSuspended:"المتجر موقوف من الإدارة."},
+ fr:{navProducts:"Produits",navStores:"Boutiques",navSell:"Vendre",eyebrow:"Plateforme indépendante de la communauté Chery au Maroc",heroTitle:"Toutes les pièces Chery au même endroit",heroText:"Découvrez les pièces et accessoires et contactez directement les fournisseurs.",browse:"Voir les produits",searchPlaceholder:"Nom de pièce ou référence OEM...",search:"Rechercher",market:"Marketplace",latestProducts:"Derniers produits",loadMore:"Voir plus",network:"Réseau fournisseurs",partnerStores:"Boutiques fournisseurs",sellerZone:"Espace vendeur",sellerTitle:"Vous vendez des pièces Chery ?",sellerText:"Créez gratuitement votre boutique et contactez directement les clients.",openSeller:"Espace vendeur",login:"Connexion",logout:"Déconnexion",allModels:"Tous les modèles",allCities:"Toutes les villes",noProducts:"Aucun produit publié.",noStores:"Aucune boutique publiée.",loadingError:"Chargement impossible. Vérifiez la connexion et les règles.",contact:"Contacter sur WhatsApp",priceOnRequest:"Prix sur demande",verified:"Vérifié",unknownStore:"Boutique",privateSpace:"Votre espace",close:"Fermer",createStore:"Créer la boutique",storeName:"Nom de la boutique",city:"Ville",address:"Adresse",phone:"Téléphone",whatsapp:"WhatsApp",specialty:"Spécialité",newParts:"Pièces neuves",usedParts:"Pièces d'occasion",accessories:"Accessoires",mechanic:"Mécanique",description:"Description",logoUrl:"URL du logo (HTTPS, facultatif)",coveredModels:"Modèles couverts",delivery:"Livraison partout au Maroc",saveStore:"Créer la boutique",updateStore:"Enregistrer les modifications",editStore:"Modifier la boutique",addProduct:"Ajouter un produit",titleAr:"Nom en arabe",titleFr:"Nom en français",oem:"Référence OEM",category:"Catégorie",models:"Modèles Chery",price:"Prix (MAD)",condition:"État",original:"Origine",aftermarket:"Adaptable",used:"Occasion",availability:"Disponibilité",inStock:"En stock",onOrder:"Sur commande",outOfStock:"Rupture",productCity:"Ville du produit",photoUrl:"URL photo (HTTPS)",saveProduct:"Enregistrer",cancel:"Annuler",myProducts:"Mes produits",adminPanel:"Administration",offers:"Produits",stores:"Boutiques",users:"Utilisateurs",reports:"Signalements",edit:"Modifier",delete:"Supprimer",hide:"Masquer",restore:"Restaurer",suspend:"Suspendre",activate:"Activer",verify:"Vérifier",unverify:"Retirer vérification",resolve:"Résoudre",dismiss:"Rejeter",noItems:"Aucun élément.",loginRequired:"Veuillez vous connecter.",storeExists:"Vous avez déjà une boutique.",storeCreated:"Boutique créée.",saved:"Enregistré.",failed:"Opération impossible : ",confirmDelete:"Supprimer ce produit ?",confirmSuspend:"Changer le statut ?",disclaimer:"Plateforme communautaire indépendante, non affiliée officiellement à CHERY. Vente et contact directement entre acheteur et fournisseur.",productCity:"Ville du produit",storeSuspended:"Boutique suspendue par l'administration."},
+ en:{navProducts:"Products",navStores:"Stores",navSell:"Sell with us",eyebrow:"Independent Chery community platform in Morocco",heroTitle:"Chery parts and accessories in one place",heroText:"Discover parts and contact suppliers directly in your city.",browse:"Browse products",searchPlaceholder:"Search part name or OEM reference...",search:"Search",market:"Marketplace",latestProducts:"Latest products",loadMore:"Load more",network:"Supplier network",partnerStores:"Supplier stores",sellerZone:"Seller area",sellerTitle:"Selling Chery parts?",sellerText:"Create your store for free and contact customers directly.",openSeller:"Open seller area",login:"Sign in",logout:"Sign out",allModels:"All models",allCities:"All cities",noProducts:"No published products yet.",noStores:"No published stores yet.",loadingError:"Could not load data. Check connection and permissions.",contact:"Contact on WhatsApp",priceOnRequest:"Price on request",verified:"Verified",unknownStore:"Store",privateSpace:"Your workspace",close:"Close",createStore:"Create store",storeName:"Store name",city:"City",address:"Address",phone:"Phone",whatsapp:"WhatsApp",specialty:"Specialty",newParts:"New parts",usedParts:"Used / salvage",accessories:"Accessories",mechanic:"Mechanic",description:"Description",logoUrl:"Store logo URL (HTTPS, optional)",coveredModels:"Models covered",delivery:"Delivery throughout Morocco",saveStore:"Create store",updateStore:"Save changes",editStore:"Edit store details",addProduct:"Add product",titleAr:"Product name (Arabic)",titleFr:"Product name (French)",oem:"OEM reference",category:"Category",models:"Chery models",price:"Price (MAD)",condition:"Condition",original:"Genuine",aftermarket:"Aftermarket",used:"Used",availability:"Availability",inStock:"In stock",onOrder:"On order",outOfStock:"Out of stock",productCity:"Product city",photoUrl:"Photo URL (HTTPS)",saveProduct:"Save product",cancel:"Cancel",myProducts:"My products",adminPanel:"Admin panel",offers:"Products",stores:"Stores",users:"Users",reports:"Reports",edit:"Edit",delete:"Delete",hide:"Hide",restore:"Restore",suspend:"Suspend",activate:"Activate",verify:"Verify",unverify:"Unverify",resolve:"Resolve",dismiss:"Dismiss",noItems:"No items.",loginRequired:"Please sign in first.",storeExists:"You already have a store.",storeCreated:"Store created.",saved:"Saved successfully.",failed:"Operation failed: ",confirmDelete:"Delete this product?",confirmSuspend:"Change status?",disclaimer:"Independent community platform, not officially affiliated with CHERY. Sales and contact take place directly between buyer and supplier.",productCity:"Product city",storeSuspended:"Store suspended by admin."}
 };
+let lang = localStorage.getItem("cheryLang") || "ar";
+if (!I18N[lang]) lang = "ar";
+let user = null, isAdmin = false, myStore = null, myOffers = [], allStores = [], allProducts = [];
+let offerCursor = null, storeCursor = null, moreOffers = false, moreStores = false;
+let adminTab = "offers";
 
-// =====================================================
-// 3. REFERENCE LISTS (ALIGNEES SUR FIRESTORE.RULES)
-// =====================================================
-
-const cheryModels = [
-  "Tiggo 2",
-  "Tiggo 2 Pro",
-  "Tiggo 3",
-  "Tiggo 3X",
-  "Tiggo 4",
-  "Tiggo 4 Pro",
-  "Tiggo 4 Cross",
-  "Tiggo 7",
-  "Tiggo 7 Pro",
-  "Tiggo 8",
-  "Tiggo 8 Pro",
-  "Tiggo 9",
-  "Arrizo 5",
-  "Arrizo 6",
-  "Himla",
-  "Autres"
-];
-
-const moroccanCities = [
-  { value: "Casablanca", ar: "الدار البيضاء", fr: "Casablanca", en: "Casablanca" },
-  { value: "Rabat", ar: "الرباط", fr: "Rabat", en: "Rabat" },
-  { value: "Salé", ar: "سلا", fr: "Salé", en: "Sale" },
-  { value: "Témara", ar: "تمارة", fr: "Témara", en: "Temara" },
-  { value: "Mohammédia", ar: "المحمدية", fr: "Mohammédia", en: "Mohammedia" },
-  { value: "Marrakech", ar: "مراكش", fr: "Marrakech", en: "Marrakech" },
-  { value: "Tanger", ar: "طنجة", fr: "Tanger", en: "Tangier" },
-  { value: "Fès", ar: "فاس", fr: "Fès", en: "Fes" },
-  { value: "Meknès", ar: "مكناس", fr: "Meknès", en: "Meknes" },
-  { value: "Agadir", ar: "أكادير", fr: "Agadir", en: "Agadir" },
-  { value: "Oujda", ar: "وجدة", fr: "Oujda", en: "Oujda" },
-  { value: "Kénitra", ar: "القنيطرة", fr: "Kénitra", en: "Kenitra" },
-  { value: "Tétouan", ar: "تطوان", fr: "Tétouan", en: "Tetouan" },
-  { value: "Nador", ar: "الناظور", fr: "Nador", en: "Nador" },
-  { value: "El Jadida", ar: "الجديدة", fr: "El Jadida", en: "El Jadida" },
-  { value: "Safi", ar: "آسفي", fr: "Safi", en: "Safi" },
-  { value: "Béni Mellal", ar: "بني ملال", fr: "Béni Mellal", en: "Beni Mellal" },
-  { value: "Khouribga", ar: "خريبكة", fr: "Khouribga", en: "Khouribga" },
-  { value: "Settat", ar: "سطات", fr: "Settat", en: "Settat" },
-  { value: "Laâyoune", ar: "العيون", fr: "Laâyoune", en: "Laayoune" },
-  { value: "Dakhla", ar: "الداخلة", fr: "Dakhla", en: "Dakhla" }
-];
-
-// =====================================================
-// 4. STATE & GENERAL HELPERS
-// =====================================================
-
-const $ = (selector) => document.querySelector(selector);
-
-let currentLanguage = localStorage.getItem("cheryLang") || "ar";
-let currentUser = null;
-let currentUserIsAdmin = false;
-
-let allProducts = [];
-let lastOfferDoc = null;
-let hasMoreOffers = false;
-let isLoadingProducts = true;
-
-let allStores = [];
-let storesById = new Map();
-let lastStoreDoc = null;
-let hasMoreStores = false;
-let isLoadingStores = true;
-
-function t(key) {
-  return translations[currentLanguage]?.[key] || translations.ar[key] || key;
+function tr(k){return I18N[lang]?.[k] || I18N.ar[k] || k;}
+function esc(v=""){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function notify(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),3200);}
+function norm(v){return String(v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").trim();}
+function waNumber(v){let d=String(v||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.startsWith("0"))d="212"+d.slice(1);if(d.length===9)d="212"+d;return d;}
+function safeHttps(v){
+ const s=String(v||"").trim();
+ if(!s)return true;
+ return s.length>=12&&s.length<=500&&/^https:\/\/[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?:\/[A-Za-z0-9._~:/?#@!$&()*+,;=%-]*)?$/.test(s);
 }
-
-function safeText(value) {
-  return String(value ?? "").replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[character]);
+function slugify(s){return norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,120)||"store";}
+function applyLanguage(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ $("#language").value=lang;
+ $$("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(tr(k))el.textContent=tr(k);});
+ $$("[data-i18n-placeholder]").forEach(el=>el.placeholder=tr(el.dataset.i18nPlaceholder));
+ $("#loginBtn").textContent=user?tr("logout"):tr("login");
+ fillStaticSelects(); syncStoreSubmitLabel(); renderProducts(); renderStores();
 }
-
-function normalizeText(value) {
-  return String(value || "")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[\u064B-\u065F]/g, "")
-    .replace(/[أإآ]/g, "ا")
-    .replace(/ة/g, "ه")
-    .replace(/ى/g, "ي")
-    .trim();
+function syncStoreSubmitLabel(){
+ const button=$("#storeForm button[type=submit]");
+ if(button)button.textContent=storeEditMode?tr("updateStore"):tr("saveStore");
 }
-
-function normalizeOem(value) {
-  return String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+let storeEditMode=false;
+function fillStaticSelects(){
+ const modelOpts=MODELS.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
+ ["#modelFilter","#coveredModels","#offerModels"].forEach(sel=>{const el=$(sel);if(!el)return;const old=[...el.selectedOptions].map(o=>o.value);el.innerHTML=(sel==="#modelFilter"?`<option value="">${esc(tr("allModels"))}</option>`:"")+modelOpts;[...el.options].forEach(o=>o.selected=old.includes(o.value));});
+ const cityOpts=CITIES.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
+ $("#cityFilter").innerHTML=`<option value="">${esc(tr("allCities"))}</option>`+cityOpts;
+ $$(".city-options").forEach(el=>{const old=el.value;el.innerHTML=cityOpts;el.value=old;});
 }
-
-function formatMoroccanWhatsApp(phone) {
-  let digits = String(phone || "").replace(/\D/g, "");
-  if (!digits) return "";
-  if (digits.startsWith("00")) digits = digits.slice(2);
-  if (digits.startsWith("0")) digits = "212" + digits.slice(1);
-  if (!digits.startsWith("212") && digits.length === 9) digits = "212" + digits;
-  return digits;
+function localizedTitle(p){return lang==="ar"?(p.titleAr||p.titleFr):(p.titleFr||p.titleAr);}
+function priceText(p){return p.priceOnRequest?tr("priceOnRequest"):`${Number(p.priceMad||0).toLocaleString()} MAD`;}
+function storeFor(p){return allStores.find(s=>s.id===(p.storeId||p.ownerUid));}
+function renderProducts(){
+ const q=norm($("#searchInput")?.value||""), model=$("#modelFilter")?.value||"", city=norm($("#cityFilter")?.value||"");
+ const filtered=allProducts.filter(p=>{
+  const hay=norm([p.titleAr,p.titleFr,p.description,p.oem,p.category].join(" "));
+  return (!q||hay.includes(q)||norm(p.oemKey).includes(q))&&(!model||(p.models||[]).includes(model))&&(!city||norm(p.city)===city);
+ });
+ const box=$("#productsGrid");if(!box)return;
+ if(!filtered.length){box.innerHTML=`<div class="empty-state">${esc(tr("noProducts"))}</div>`;return;}
+ box.innerHTML=filtered.map(p=>{
+  const s=storeFor(p),num=waNumber(s?.whatsapp||s?.phone||"");
+  const title=localizedTitle(p)||p.oem||"CHERY PART";
+  const link=num?`https://wa.me/${num}?text=${encodeURIComponent(title+(p.oem?" | OEM: "+p.oem:""))}`:"";
+  return `<article class="product-card"><img class="product-image" loading="lazy" src="${esc(p.photoUrl||"https://placehold.co/600x400?text=CHERY+MOROCCO")}" alt="${esc(title)}" onerror="this.src='https://placehold.co/600x400?text=CHERY+PART'"><div class="product-info">${p.oem?`<span class="oem-tag">OEM: ${esc(p.oem)}</span>`:""}<h3>${esc(title)}</h3><p class="product-meta">${esc((p.models||[]).join(" • "))}</p><p class="product-meta">${esc(p.city||"")}</p><div class="product-price">${esc(priceText(p))}</div>${link?`<a class="btn btn-primary product-contact" target="_blank" rel="noopener" href="${link}">${esc(tr("contact"))}</a>`:""}</div></article>`;
+ }).join("");
 }
-
-function getCityLabel(cityValue) {
-  if (!cityValue) return "";
-  const target = normalizeText(cityValue);
-  const match = moroccanCities.find(c => normalizeText(c.value) === target);
-  return match ? (match[currentLanguage] || match.fr) : cityValue;
+function renderStores(){
+ const box=$("#storesGrid");if(!box)return;
+ if(!allStores.length){box.innerHTML=`<div class="empty-state">${esc(tr("noStores"))}</div>`;return;}
+ box.innerHTML=allStores.map(s=>{
+  const n=waNumber(s.whatsapp||s.phone||"");
+  return `<article class="store-card"><h3>${esc(s.name)} ${s.verified?`<span class="verified-badge">✓ ${esc(tr("verified"))}</span>`:""}</h3><p>${esc(s.city||"")} · ${esc(s.address||"")}</p><p>${esc(s.description||"")}</p>${n?`<a class="btn btn-primary product-contact" target="_blank" rel="noopener" href="https://wa.me/${n}">${esc(tr("contact"))}</a>`:""}</article>`;
+ }).join("");
 }
-
-function getLocalizedTitle(item) {
-  if (currentLanguage === "en") {
-    return item.titleEn || item.titleFr || item.titleAr || "";
+async function loadStores(reset=true){
+ try{
+  if(reset){allStores=[];storeCursor=null;}
+  const snap=await getDocs(query(collection(db,"stores"),where("status","==","active"),limit(40)));
+  allStores=snap.docs.map(d=>({id:d.id,...d.data()}));moreStores=false;renderStores();
+ }catch(e){console.error("load stores",e);$("#storesGrid").innerHTML=`<div class="empty-state">${esc(tr("loadingError"))}</div>`;}
+}
+async function loadOffers(){
+ try{
+  const snap=await getDocs(query(collection(db,"offers"),where("visibility","==","published"),where("storeActive","==",true),limit(60)));
+  allProducts=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const ids=[...new Set(allProducts.map(p=>p.storeId||p.ownerUid).filter(Boolean))];
+  await Promise.all(ids.map(async id=>{if(!allStores.some(s=>s.id===id)){try{const d=await getDoc(doc(db,"stores",id));if(d.exists()&&d.data().status==="active")allStores.push({id:d.id,...d.data()});}catch{}}}));
+  renderProducts();renderStores();
+ }catch(e){console.error("load offers",e);$("#productsGrid").innerHTML=`<div class="empty-state">${esc(tr("loadingError"))}</div>`;}
+}
+async function login(){try{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});await signInWithPopup(auth,p);}catch(e){console.error(e);notify(e.message||"Google sign-in failed");}}
+async function ensureProfile(u){
+ const ref=doc(db,"users",u.uid),snap=await getDoc(ref);
+ if(!snap.exists()){
+  const photo=u.photoURL?.startsWith("https://")&&u.photoURL.length<=500?u.photoURL:"";
+  await setDoc(ref,{displayName:String(u.displayName||"").slice(0,100),email:u.email,photoURL:photo,accountStatus:"active",language:lang,createdAt:nowISO(),updatedAt:nowISO()});
+ }
+}
+async function adminCheck(u){try{const s=await getDoc(doc(db,"admins",u.uid));return s.exists()&&s.data().role==="admin";}catch{return false;}}
+function showDashboard(){ $("#accountArea").classList.remove("hidden"); $("#accountArea").scrollIntoView({behavior:"smooth"}); }
+function hideDashboard(){ $("#accountArea").classList.add("hidden");}
+async function openSellerArea(){
+ if(!user){notify(tr("loginRequired"));await login();return;}
+ showDashboard();
+ if(isAdmin){$("#dashboardTitle").textContent=tr("adminPanel");$("#adminWorkspace").classList.remove("hidden");$("#storeSetup").classList.add("hidden");$("#sellerWorkspace").classList.add("hidden");await loadAdminTab(adminTab);return;}
+ $("#adminWorkspace").classList.add("hidden");
+ try{
+  const snap=await getDoc(doc(db,"stores",user.uid));myStore=snap.exists()?{id:snap.id,...snap.data()}:null;
+  if(!myStore){storeEditMode=false;syncStoreSubmitLabel();$("#storeSetup").classList.remove("hidden");$("#sellerWorkspace").classList.add("hidden");}
+  else if(myStore.status!=="active"){ $("#storeSetup").classList.add("hidden");$("#sellerWorkspace").classList.add("hidden");notify(tr("storeSuspended")); }
+  else{ $("#storeSetup").classList.add("hidden");$("#sellerWorkspace").classList.remove("hidden");$("#myStoreName").textContent=myStore.name;$("#myStoreStatus").textContent=myStore.verified?tr("verified"):"";await loadMyOffers();}
+ }catch(e){console.error(e);notify(tr("failed")+e.message);}
+}
+function formData(form){return Object.fromEntries(new FormData(form).entries());}
+function selectedValues(el){return [...el.selectedOptions].map(o=>o.value);}
+function validPhone(p){return /^[0-9+(). -]{8,20}$/.test(p)&&p.replace(/\D/g,"").length>=8&&p.replace(/\D/g,"").length<=15;}
+function phoneDigits(p){let d=String(p||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.startsWith("0"))d="212"+d.slice(1);if(d.length===9)d="212"+d;return d;}
+$("#storeForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!user)return;
+ const f=e.currentTarget,d=formData(f),models=selectedValues($("#coveredModels")),now=nowISO();
+ const phone=d.phone.trim(),wa=d.whatsapp.trim(),logo=d.logo.trim();
+ if(!validPhone(phone)||!validPhone(wa))return notify("Invalid phone / WhatsApp");
+ if(!safeHttps(logo))return notify("Logo must be HTTPS URL (max 500 chars)");
+ const name=d.name.trim(),city=d.city;
+ const data={ownerUid:user.uid,name,slug:slugify(name)+"-"+user.uid.slice(0,6),logo,description:(d.description||"").trim(),phone:phoneDigits(phone),whatsapp:phoneDigits(wa),city,address:d.address.trim(),coveredModels:models,specialty:d.specialty,deliveryMorocco:$("#storeForm [name=deliveryMorocco]").checked,verified:false,status:"active",createdAt:now,updatedAt:now};
+ try{
+  if(myStore){
+   const {ownerUid,status,verified,createdAt,...editable}=data;
+   await updateDoc(doc(db,"stores",user.uid),{...editable,updatedAt:now});
+   myStore={...myStore,...editable,updatedAt:now};
+   notify(tr("saved"));
+  }else{
+   await setDoc(doc(db,"stores",user.uid),data);
+   myStore={id:user.uid,...data};
+   notify(tr("storeCreated"));
   }
-  if (currentLanguage === "fr") {
-    return item.titleFr || item.titleAr || "";
-  }
-  return item.titleAr || item.titleFr || "";
-}
-
-function formatOfferPrice(offer) {
-  const rawPrice = offer.priceMad ?? offer.price;
-  if (offer.priceOnRequest && (rawPrice === null || rawPrice === undefined || rawPrice === "")) {
-    return t("priceOnRequest");
-  }
-  if (rawPrice === undefined || rawPrice === null || rawPrice === "") {
-    return t("priceOnRequest");
-  }
-  return `${Number(rawPrice).toLocaleString()} MAD`;
-}
-
-function populateFilters() {
-  const modelSelect = $("#modelFilter");
-  if (modelSelect) {
-    const currentModel = modelSelect.value;
-    modelSelect.innerHTML =
-      `<option value="">${safeText(t("allModels"))}</option>` +
-      cheryModels.map(m => `<option value="${safeText(m)}">${safeText(m)}</option>`).join("");
-    modelSelect.value = currentModel;
-  }
-
-  const citySelect = $("#cityFilter");
-  if (citySelect) {
-    const currentCity = citySelect.value;
-    citySelect.innerHTML =
-      `<option value="">${safeText(t("allCities"))}</option>` +
-      moroccanCities.map(c => `<option value="${safeText(c.value)}">${safeText(c[currentLanguage] || c.fr)}</option>`).join("");
-    citySelect.value = currentCity;
-  }
-}
-
-// =====================================================
-// 5. LANGUAGE MANAGEMENT
-// =====================================================
-
-function updateLoginButtonLabel() {
-  const loginButton = $("#loginBtn");
-  if (!loginButton) return;
-  loginButton.textContent = currentUser ? t("logout") : t("login");
-}
-
-async function syncUserLanguageInFirestore(language) {
-  if (!currentUser) return;
-  try {
-    const userRef = doc(db, "users", currentUser.uid);
-    const snap = await getDoc(userRef);
-    if (snap.exists() && snap.data().accountStatus === "active") {
-      await updateDoc(userRef, {
-        language,
-        updatedAt: new Date().toISOString()
-      });
-    }
-  } catch (err) {
-    console.warn("Language sync skipped:", err.code || err.message);
-  }
-}
-
-function applyLanguage(language, persistRemote = false) {
-  if (!translations[language]) language = "ar";
-
-  currentLanguage = language;
-  localStorage.setItem("cheryLang", language);
-
-  document.documentElement.lang = language;
-  document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-
-  const langSelect = $("#language");
-  if (langSelect && langSelect.value !== language) {
-    langSelect.value = language;
-  }
-
-  document.querySelectorAll("[data-i18n]").forEach(element => {
-    if (element.id === "loginBtn") return;
-    const key = element.dataset.i18n;
-    if (translations[language][key]) {
-      element.textContent = translations[language][key];
-    }
-  });
-
-  document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
-    const key = element.dataset.i18nPlaceholder;
-    if (translations[language][key]) {
-      element.placeholder = translations[language][key];
-    }
-  });
-
-  populateFilters();
-  updateLoginButtonLabel();
-
-  if (!isLoadingProducts) filterProducts();
-  if (!isLoadingStores) renderStores(allStores);
-
-  if (persistRemote) {
-    syncUserLanguageInFirestore(language);
-  }
-}
-
-$("#language")?.addEventListener("change", event => {
-  applyLanguage(event.target.value, true);
+  f.reset();storeEditMode=false;syncStoreSubmitLabel();await openSellerArea();await loadStores();
+ }catch(err){console.error(err);notify(tr("failed")+err.message);}
 });
-
-// =====================================================
-// 6. GOOGLE AUTHENTICATION & USER PROFILE CREATION
-// =====================================================
-
-// Cree automatiquement users/{uid} lors de la premiere connexion en respectant
-// strictement le schema et les contraintes de firestore.rules.
-async function ensureUserProfile(user) {
-  if (!user || !user.email) return;
-  try {
-    const userRef = doc(db, "users", user.uid);
-    const snap = await getDoc(userRef);
-    if (!snap.exists()) {
-      const now = new Date().toISOString();
-      const safePhoto =
-        user.photoURL && user.photoURL.startsWith("https://") && user.photoURL.length <= 500
-          ? user.photoURL
-          : "";
-      const validLang = ["ar", "fr", "en"].includes(currentLanguage) ? currentLanguage : "ar";
-
-      await setDoc(userRef, {
-        displayName: String(user.displayName || "").slice(0, 100),
-        email: user.email,
-        photoURL: safePhoto,
-        accountStatus: "active",
-        language: validLang,
-        createdAt: now,
-        updatedAt: now
-      });
-    }
-  } catch (err) {
-    console.warn("User profile check/init note:", err.code || err.message);
-  }
-}
-
-async function loginWithGoogle() {
-  try {
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    await signInWithPopup(auth, provider);
-  } catch (error) {
-    if (error && (error.code === "auth/popup-closed-by-user" || error.code === "auth/cancelled-popup-request")) {
-      return;
-    }
-    console.error("Google login error:", error);
-    alert(t("loginError"));
-  }
-}
-
-async function logout() {
-  try {
-    await signOut(auth);
-  } catch (error) {
-    console.error("Logout error:", error);
-  }
-}
-
-$("#loginBtn")?.addEventListener("click", async () => {
-  if (currentUser) {
-    await logout();
-  } else {
-    await loginWithGoogle();
-  }
+$("#offerForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!user||!myStore)return;
+ const f=e.currentTarget,d=formData(f),id=d.offerId,models=selectedValues($("#offerModels")),onReq=$("#offerForm [name=priceOnRequest]").checked,photo=d.photoUrl.trim(),now=nowISO();
+ if(!d.titleAr.trim()&&!d.titleFr.trim())return notify("Enter product title");
+ if(!models.length)return notify("Select at least one model");
+ if(!safeHttps(photo))return notify("Photo must be HTTPS URL (max 500 chars)");
+ const priceRaw=d.priceMad.trim(),price=priceRaw===""?null:Number(priceRaw);
+ if(!onReq&&(price===null||!Number.isFinite(price)||price<0||price>500000))return notify("Enter a valid price or select price on request");
+ const data={titleAr:d.titleAr.trim(),titleFr:d.titleFr.trim(),description:(d.description||"").trim(),oem:d.oem.trim(),oemKey:d.oem.toLowerCase().replace(/[^a-z0-9]/g,""),category:d.category,models,priceMad:price,currency:"MAD",priceOnRequest:onReq,condition:d.condition,availability:d.availability,city:d.city,photoUrl:photo,updatedAt:now};
+ try{
+  if(id){await updateDoc(doc(db,"offers",id),data);}
+  else{await addDoc(collection(db,"offers"),{ownerUid:user.uid,storeId:user.uid,partId:null,...data,visibility:"published",storeActive:true,hiddenBy:null,hiddenReason:null,deletedAt:null,createdAt:now});}
+  f.reset();$("#offerForm [name=offerId]").value="";$("#offerFormTitle").textContent=tr("addProduct");$("#cancelEditOffer").classList.add("hidden");notify(tr("saved"));await loadMyOffers();await loadOffers();
+ }catch(err){console.error(err);notify(tr("failed")+err.message);}
 });
-
-// =====================================================
-// 7. USER AND ADMIN STATUS
-// =====================================================
-
-async function checkAdminStatus(user) {
-  try {
-    const adminRef = doc(db, "admins", user.uid);
-    const adminSnapshot = await getDoc(adminRef);
-    currentUserIsAdmin =
-      adminSnapshot.exists() &&
-      adminSnapshot.data().role === "admin";
-  } catch (error) {
-    console.error("Admin check failed:", error);
-    currentUserIsAdmin = false;
-  }
+async function loadMyOffers(){
+ const box=$("#myOffers");box.innerHTML="...";
+ try{
+  const snap=await getDocs(query(collection(db,"offers"),where("ownerUid","==",user.uid),limit(100)));
+  myOffers=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.visibility!=="deleted");
+  if(!myOffers.length){box.innerHTML=`<p class="muted">${esc(tr("noItems"))}</p>`;return;}
+  box.innerHTML=myOffers.map(p=>`<div class="manage-item"><div><b>${esc(localizedTitle(p)||p.oem||"Product")}</b><p>${esc(p.oem||"")} · ${esc(p.visibility||"")}</p></div><div class="manage-actions"><button class="btn btn-outline" data-edit-offer="${esc(p.id)}">${esc(tr("edit"))}</button><button class="btn btn-outline" data-delete-offer="${esc(p.id)}">${esc(tr("delete"))}</button></div></div>`).join("");
+  $$("[data-edit-offer]").forEach(b=>b.onclick=()=>editOffer(b.dataset.editOffer));
+  $$("[data-delete-offer]").forEach(b=>b.onclick=()=>deleteOffer(b.dataset.deleteOffer));
+ }catch(e){console.error(e);box.textContent=tr("loadingError");}
 }
-
-onAuthStateChanged(auth, async user => {
-  currentUser = user;
-
-  if (user) {
-    await Promise.all([
-      ensureUserProfile(user),
-      checkAdminStatus(user)
-    ]);
-    console.log("Connected user:", user.uid, "| Admin:", currentUserIsAdmin);
-  } else {
-    currentUserIsAdmin = false;
-  }
-
-  updateLoginButtonLabel();
-});
-
-// =====================================================
-// 8. PRODUCTS DISPLAY (ALIGNE SUR OFFERS)
-// =====================================================
-
-async function ensureMissingStoresLoaded(products) {
-  const missingIds = [
-    ...new Set(
-      products
-        .map(p => p.storeId || p.ownerUid)
-        .filter(id => id && !storesById.has(id))
-    )
-  ];
-
-  await Promise.all(
-    missingIds.map(async storeId => {
-      try {
-        const snap = await getDoc(doc(db, "stores", storeId));
-        if (snap.exists()) {
-          storesById.set(snap.id, { id: snap.id, ...snap.data() });
-        }
-      } catch {
-        // Boutique suspendue ou non accessible : ignoree proprement
-      }
-    })
-  );
+function editOffer(id){
+ const p=myOffers.find(x=>x.id===id);if(!p)return;
+ const f=$("#offerForm");for(const key of ["titleAr","titleFr","oem","category","priceMad","condition","availability","city","photoUrl","description"])if(f.elements[key])f.elements[key].value=p[key]??"";
+ f.elements.priceOnRequest.checked=!!p.priceOnRequest;f.elements.offerId.value=id;
+ [...$("#offerModels").options].forEach(o=>o.selected=(p.models||[]).includes(o.value));
+ $("#offerFormTitle").textContent=tr("edit");$("#cancelEditOffer").classList.remove("hidden");f.scrollIntoView({behavior:"smooth"});
 }
+async function deleteOffer(id){
+ if(!confirm(tr("confirmDelete")))return;
+ try{const now=nowISO();await updateDoc(doc(db,"offers",id),{visibility:"deleted",deletedAt:now,updatedAt:now});notify(tr("saved"));await loadMyOffers();await loadOffers();}catch(e){notify(tr("failed")+e.message);}
+}
+$("#cancelEditOffer").onclick=()=>{$("#offerForm").reset();$("#offerForm [name=offerId]").value="";$("#offerFormTitle").textContent=tr("addProduct");$("#cancelEditOffer").classList.add("hidden");};
+$("#editStoreBtn").onclick=()=>{if(!myStore)return;const f=$("#storeForm");for(const k of ["name","city","address","phone","whatsapp","specialty","description","logo"])if(f.elements[k])f.elements[k].value=myStore[k]||"";[...$("#coveredModels").options].forEach(o=>o.selected=(myStore.coveredModels||[]).includes(o.value));f.elements.deliveryMorocco.checked=!!myStore.deliveryMorocco;storeEditMode=true;syncStoreSubmitLabel();$("#storeSetup").classList.remove("hidden");};
+$("#closeDashboard").onclick=hideDashboard;$("#sellerBtn").onclick=openSellerArea;$("#loginBtn").onclick=async()=>user?signOut(auth):login();
+$("#language").onchange=e=>{lang=e.target.value;localStorage.setItem("cheryLang",lang);applyLanguage();if(user)updateDoc(doc(db,"users",user.uid),{language:lang,updatedAt:nowISO()}).catch(console.warn);};
+$("#searchBtn").onclick=renderProducts;$("#searchInput").oninput=renderProducts;$("#modelFilter").onchange=renderProducts;$("#cityFilter").onchange=renderProducts;
 
-function renderProducts(products) {
-  const container = $("#productsGrid");
-  if (!container) return;
-
-  $("#loadMoreOffersWrap")?.classList.toggle("hidden", !hasMoreOffers);
-
-  if (!products.length) {
-    container.innerHTML = `<div class="empty-state">${safeText(t("noProducts"))}</div>`;
-    return;
-  }
-
-  container.innerHTML = products.map(product => {
-    const title = getLocalizedTitle(product);
-    const image = product.photoUrl || product.imageUrl || product.photo || "";
-    const modelsList = Array.isArray(product.models)
-      ? product.models.join(" • ")
-      : (product.model || "");
-    const oem = product.oem || product.reference || "";
-    const city = getCityLabel(product.city || "");
-    const price = formatOfferPrice(product);
-
-    const linkedStore = storesById.get(product.storeId || product.ownerUid);
-    const rawPhone =
-      linkedStore?.whatsapp ||
-      linkedStore?.phone ||
-      product.whatsapp ||
-      product.phone ||
-      "";
-    const waNumber = formatMoroccanWhatsApp(rawPhone);
-    const waMessage = encodeURIComponent(
-      `${title || "CHERY PART"}${oem ? ` | OEM: ${oem}` : ""}`
-    );
-    const contactLink = waNumber ? `https://wa.me/${waNumber}?text=${waMessage}` : "";
-
-    return `
-      <article class="product-card">
-        <img
-          class="product-image"
-          src="${safeText(image || "https://placehold.co/600x400?text=CHERY+MOROCCO")}"
-          alt="${safeText(title || "CHERY PART")}"
-          loading="lazy"
-        >
-
-        <div class="product-info">
-          ${oem ? `<span class="oem-tag" dir="ltr">OEM: ${safeText(oem)}</span>` : ""}
-          <h3>${safeText(title || "CHERY PART")}</h3>
-
-          ${modelsList ? `<p class="product-meta">${safeText(modelsList)}</p>` : ""}
-          ${city ? `<p class="product-meta">${safeText(city)}</p>` : ""}
-
-          <div class="product-price">${safeText(price)}</div>
-
-          ${
-            contactLink
-              ? `<a class="btn btn-primary product-contact"
-                    href="${safeText(contactLink)}"
-                    target="_blank"
-                    rel="noopener noreferrer">
-                    ${safeText(t("contact"))}
-                 </a>`
-              : ""
-          }
-        </div>
-      </article>
-    `;
+/* Admin tools: every write remains constrained by the active Firestore rules. */
+async function logModeration(action,col,id,prev,next,reason=""){
+ try{await addDoc(collection(db,"moderationLogs"),{adminUid:user.uid,action,targetCollection:col,targetId:id,previousState:String(prev||"unknown"),newState:String(next||"unknown"),reason:String(reason||"").slice(0,300),timestamp:serverTimestamp()});}catch(e){console.warn("Moderation log not written:",e);}
+}
+async function loadAdminTab(tab){
+ adminTab=tab;$$("[data-admin-tab]").forEach(b=>b.classList.toggle("active",b.dataset.adminTab===tab));
+ const box=$("#adminContent");box.textContent="...";
+ try{
+  let docs=[];
+  if(tab==="offers"){const s=await getDocs(query(collection(db,"offers"),limit(100)));docs=s.docs.map(d=>({id:d.id,...d.data()}));}
+  if(tab==="stores"){const s=await getDocs(query(collection(db,"stores"),limit(100)));docs=s.docs.map(d=>({id:d.id,...d.data()}));}
+  if(tab==="users"){const s=await getDocs(query(collection(db,"users"),limit(100)));docs=s.docs.map(d=>({id:d.id,...d.data()}));}
+  if(tab==="reports"){const s=await getDocs(query(collection(db,"reports"),where("status","==","pending"),limit(100)));docs=s.docs.map(d=>({id:d.id,...d.data()}));}
+  if(!docs.length){box.innerHTML=`<p class="muted">${esc(tr("noItems"))}</p>`;return;}
+  box.innerHTML=docs.map(x=>{
+   const title=tab==="offers"?(x.titleAr||x.titleFr||x.oem||x.id):tab==="stores"?(x.name||x.id):tab==="users"?(x.displayName||x.email||x.id):(x.reason+" · "+x.targetType+" · "+x.targetId);
+   const status=tab==="offers"?x.visibility:tab==="stores"?x.status:tab==="users"?x.accountStatus:x.status;
+   let buttons="";
+   if(tab==="offers"){
+    if(x.visibility==="published")buttons+=`<button class="btn btn-outline" data-admin-action="hide_offer" data-id="${esc(x.id)}">${esc(tr("hide"))}</button>`;
+    else if(x.visibility==="hidden")buttons+=`<button class="btn btn-outline" data-admin-action="restore_offer" data-id="${esc(x.id)}">${esc(tr("restore"))}</button>`;
+    if(x.visibility!=="deleted")buttons+=`<button class="btn btn-outline" data-admin-action="delete_offer" data-id="${esc(x.id)}">${esc(tr("delete"))}</button>`;
+   }else if(tab==="stores"){
+    buttons+=`<button class="btn btn-outline" data-admin-action="${x.status==="suspended"?"restore_store":"suspend_store"}" data-id="${esc(x.id)}">${esc(x.status==="suspended"?tr("activate"):tr("suspend"))}</button>`;
+    buttons+=`<button class="btn btn-outline" data-admin-action="${x.verified?"unverify_store":"verify_store"}" data-id="${esc(x.id)}">${esc(x.verified?tr("unverify"):tr("verify"))}</button>`;
+   }else if(tab==="users"&&x.id!==user.uid){
+    buttons+=`<button class="btn btn-outline" data-admin-action="${x.accountStatus==="suspended"?"restore_user":"suspend_user"}" data-id="${esc(x.id)}">${esc(x.accountStatus==="suspended"?tr("activate"):tr("suspend"))}</button>`;
+   }else if(tab==="reports"){
+    buttons+=`<button class="btn btn-outline" data-admin-action="resolve_report" data-id="${esc(x.id)}">${esc(tr("resolve"))}</button><button class="btn btn-outline" data-admin-action="dismiss_report" data-id="${esc(x.id)}">${esc(tr("dismiss"))}</button>`;
+   }
+   return `<div class="manage-item"><div><b>${esc(title)}</b><p>${esc(status||"")} · ${esc(x.city||x.email||"")}</p></div><div class="manage-actions">${buttons}</div></div>`;
   }).join("");
+  $$("[data-admin-action]").forEach(b=>b.onclick=()=>adminAction(b.dataset.adminAction,b.dataset.id));
+ }catch(e){console.error(e);box.textContent=tr("loadingError");}
 }
-
-// =====================================================
-// 9. STORES DISPLAY (ALIGNE SUR STORES)
-// =====================================================
-
-function renderStores(stores) {
-  const container = $("#storesGrid");
-  if (!container) return;
-
-  $("#loadMoreStoresWrap")?.classList.toggle("hidden", !hasMoreStores);
-
-  if (!stores.length) {
-    container.innerHTML = `<div class="empty-state">${safeText(t("noStores"))}</div>`;
-    return;
+$$("[data-admin-tab]").forEach(b=>b.addEventListener("click",()=>loadAdminTab(b.dataset.adminTab)));
+async function syncOffersStoreActive(ownerUid, shouldBeActive){
+ // Admin-only reconciliation. Each offer is updated through the exact Rule 1A fields.
+ const snap=await getDocs(query(collection(db,"offers"),where("ownerUid","==",ownerUid)));
+ for(const item of snap.docs){
+  const offer=item.data();
+  if(offer.storeActive===shouldBeActive)continue;
+  await updateDoc(item.ref,{storeActive:shouldBeActive,updatedAt:nowISO()});
+ }
+}
+async function adminAction(action,id){
+ if(!isAdmin)return;
+ if(["suspend_store","suspend_user","delete_offer"].includes(action)&&!confirm(tr("confirmSuspend")))return;
+ const now=nowISO();
+ try{
+  if(action==="hide_offer"||action==="restore_offer"||action==="delete_offer"){
+   const ref=doc(db,"offers",id),snap=await getDoc(ref);if(!snap.exists())return;
+   const current=snap.data(),prev=current.visibility;
+   const next=action==="hide_offer"?"hidden":action==="restore_offer"?"published":"deleted";
+   let storeActive=current.storeActive===true;
+   if(next==="published"){
+    const [storeSnap,userSnap]=await Promise.all([getDoc(doc(db,"stores",current.ownerUid)),getDoc(doc(db,"users",current.ownerUid))]);
+    storeActive=storeSnap.exists()&&storeSnap.data().status==="active"&&userSnap.exists()&&userSnap.data().accountStatus==="active";
+   }
+   const patch={visibility:next,storeActive,hiddenBy:next==="published"?null:user.uid,hiddenReason:next==="published"?null:(next==="hidden"?"Hidden by admin":null),deletedAt:next==="deleted"?now:null,updatedAt:now};
+   await updateDoc(ref,patch);await logModeration(action,"offers",id,prev,next);
+  }else if(action==="suspend_store"||action==="restore_store"||action==="verify_store"||action==="unverify_store"){
+   const ref=doc(db,"stores",id),snap=await getDoc(ref);if(!snap.exists())return;
+   const d=snap.data(),patch={updatedAt:now};
+   if(action==="suspend_store"||action==="restore_store"){
+    patch.status=action==="suspend_store"?"suspended":"active";
+    await updateDoc(ref,patch);
+    let active=patch.status==="active";
+    if(active){const u=await getDoc(doc(db,"users",id));active=u.exists()&&u.data().accountStatus==="active";}
+    await syncOffersStoreActive(id,active);
+   }else{
+    patch.verified=action==="verify_store";
+    await updateDoc(ref,patch);
+   }
+   await logModeration(action,"stores",id,d.status||String(d.verified),patch.status||String(patch.verified));
+  }else if(action==="suspend_user"||action==="restore_user"){
+   const ref=doc(db,"users",id),snap=await getDoc(ref);if(!snap.exists())return;
+   const prev=snap.data().accountStatus,next=action==="suspend_user"?"suspended":"active";
+   await updateDoc(ref,{accountStatus:next,updatedAt:now});
+   const storeRef=doc(db,"stores",id),storeSnap=await getDoc(storeRef);
+   if(next==="suspended"&&storeSnap.exists()&&storeSnap.data().status==="active"){
+    await updateDoc(storeRef,{status:"suspended",updatedAt:now});
+    await logModeration("suspend_store","stores",id,"active","suspended","Account suspended by admin");
+   }
+   // Restoring a user does not automatically restore a previously suspended store.
+   // The Admin must explicitly restore the store, preserving independent moderation decisions.
+   const active=next==="active"&&storeSnap.exists()&&storeSnap.data().status==="active";
+   await syncOffersStoreActive(id,active);
+   await logModeration(action,"users",id,prev,next);
+  }else if(action==="resolve_report"||action==="dismiss_report"){
+   const ref=doc(db,"reports",id),snap=await getDoc(ref);if(!snap.exists())return;
+   const next=action==="resolve_report"?"resolved":"dismissed";
+   await updateDoc(ref,{status:next,resolvedAt:now,adminNote:"Reviewed by admin"});await logModeration(action,"reports",id,"pending",next);
   }
-
-  container.innerHTML = stores.map(store => {
-    const name = store.name || store.storeName || t("unknownStore");
-    const city = getCityLabel(store.city || "");
-    const description = store.description || "";
-    const waNumber = formatMoroccanWhatsApp(store.whatsapp || store.phone || "");
-
-    return `
-      <article class="store-card">
-        <div>
-          <h3>
-            <span>${safeText(name)}</span>
-            ${store.verified ? `<span class="verified-badge">✓ ${safeText(t("verified"))}</span>` : ""}
-          </h3>
-          ${city ? `<p>${safeText(city)}</p>` : ""}
-          ${description ? `<p>${safeText(description)}</p>` : ""}
-        </div>
-
-        ${
-          waNumber
-            ? `<a class="btn btn-primary product-contact"
-                  style="margin-top:14px"
-                  href="https://wa.me/${safeText(waNumber)}"
-                  target="_blank"
-                  rel="noopener noreferrer">
-                  ${safeText(t("contact"))}
-               </a>`
-            : ""
-        }
-      </article>
-    `;
-  }).join("");
+  notify(tr("saved"));await loadAdminTab(adminTab);await loadOffers();await loadStores();
+ }catch(e){console.error(e);notify(tr("failed")+e.message);}
 }
-
-// =====================================================
-// 10. LOAD ACTIVE STORES & PUBLISHED OFFERS (PAGINES)
-// =====================================================
-
-async function loadStores(reset = true) {
-  const container = $("#storesGrid");
-  isLoadingStores = true;
-
-  try {
-    if (reset) {
-      allStores = [];
-      lastStoreDoc = null;
-      hasMoreStores = false;
-      if (container) {
-        container.innerHTML = `<div class="empty-state">${safeText(t("storesLoading"))}</div>`;
-      }
-    }
-
-    const constraints = [where("status", "==", "active")];
-    if (!reset && lastStoreDoc) {
-      constraints.push(startAfter(lastStoreDoc));
-    }
-    constraints.push(limit(STORES_PAGE_LIMIT));
-
-    const snapshot = await getDocs(query(collection(db, "stores"), ...constraints));
-    const batch = snapshot.docs.map(document => ({
-      id: document.id,
-      ...document.data()
-    }));
-
-    allStores = reset ? batch : [...allStores, ...batch];
-    allStores.forEach(store => storesById.set(store.id, store));
-
-    lastStoreDoc = snapshot.docs[snapshot.docs.length - 1] || null;
-    hasMoreStores = snapshot.docs.length === STORES_PAGE_LIMIT;
-    isLoadingStores = false;
-
-    renderStores(allStores);
-  } catch (error) {
-    console.error("Stores loading error:", error);
-    isLoadingStores = false;
-    if (reset && container) {
-      container.innerHTML = `<div class="empty-state">${safeText(t("loadingError"))}</div>`;
-    }
-  }
-}
-
-async function loadProducts(reset = true) {
-  const container = $("#productsGrid");
-  isLoadingProducts = true;
-
-  try {
-    if (reset) {
-      allProducts = [];
-      lastOfferDoc = null;
-      hasMoreOffers = false;
-      if (container) {
-        container.innerHTML = `<div class="empty-state">${safeText(t("loading"))}</div>`;
-      }
-    }
-
-    // Requete strictement conforme a firestore.rules :
-    // visibility == "published" && storeActive == true + limit(8)
-    const constraints = [
-      where("visibility", "==", "published"),
-      where("storeActive", "==", true)
-    ];
-    if (!reset && lastOfferDoc) {
-      constraints.push(startAfter(lastOfferDoc));
-    }
-    constraints.push(limit(OFFERS_PAGE_LIMIT));
-
-    const snapshot = await getDocs(query(collection(db, "offers"), ...constraints));
-    const batch = snapshot.docs.map(document => ({
-      id: document.id,
-      ...document.data()
-    }));
-
-    await ensureMissingStoresLoaded(batch);
-
-    allProducts = reset ? batch : [...allProducts, ...batch];
-    lastOfferDoc = snapshot.docs[snapshot.docs.length - 1] || null;
-    hasMoreOffers = snapshot.docs.length === OFFERS_PAGE_LIMIT;
-    isLoadingProducts = false;
-
-    filterProducts();
-  } catch (error) {
-    console.error("Products loading error:", error);
-    isLoadingProducts = false;
-    if (reset && container) {
-      container.innerHTML = `<div class="empty-state">${safeText(t("loadingError"))}</div>`;
-    }
-  }
-}
-
-// =====================================================
-// 11. SEARCH AND FILTERS
-// =====================================================
-
-function filterProducts() {
-  const rawSearch = ($("#searchInput")?.value || "").trim();
-  const normSearch = normalizeText(rawSearch);
-  const oemSearch = normalizeOem(rawSearch);
-  const selectedModel = $("#modelFilter")?.value || "";
-  const selectedCity = normalizeText($("#cityFilter")?.value || "");
-
-  const filtered = allProducts.filter(product => {
-    const hay = normalizeText([
-      product.titleAr,
-      product.titleFr,
-      product.titleEn,
-      product.description,
-      product.category,
-      product.oem
-    ].join(" "));
-    const oemKey = normalizeOem(product.oemKey || product.oem || product.reference || "");
-    const models = Array.isArray(product.models)
-      ? product.models
-      : (product.model ? [product.model] : []);
-    const city = normalizeText(product.city || "");
-
-    const matchesSearch =
-      !normSearch ||
-      hay.includes(normSearch) ||
-      (oemSearch && oemKey.includes(oemSearch));
-
-    const matchesModel =
-      !selectedModel || models.includes(selectedModel);
-
-    const matchesCity =
-      !selectedCity || city === selectedCity;
-
-    return matchesSearch && matchesModel && matchesCity;
-  });
-
-  renderProducts(filtered);
-}
-
-$("#searchBtn")?.addEventListener("click", filterProducts);
-$("#searchInput")?.addEventListener("input", filterProducts);
-$("#searchInput")?.addEventListener("keydown", event => {
-  if (event.key === "Enter") filterProducts();
+onAuthStateChanged(auth,async u=>{
+ user=u;isAdmin=false;myStore=null;
+ if(u){
+  try{await ensureProfile(u);}catch(e){console.error("Profile creation failed",e);notify("User profile: "+e.message);}
+  isAdmin=await adminCheck(u);
+ }
+ $("#loginBtn").textContent=user?tr("logout"):tr("login");
+ if(!user)hideDashboard();
 });
-$("#modelFilter")?.addEventListener("change", filterProducts);
-$("#cityFilter")?.addEventListener("change", filterProducts);
-
-$("#loadMoreOffersBtn")?.addEventListener("click", () => loadProducts(false));
-$("#loadMoreStoresBtn")?.addEventListener("click", () => loadStores(false));
-
-// =====================================================
-// 12. SELLER ENTRY - NOT ACTIVATED YET
-// =====================================================
-
-function openSellerArea() {
-  if (!currentUser) {
-    alert(t("loginRequired"));
-    loginWithGoogle();
-    return;
-  }
-
-  alert(
-    currentUserIsAdmin
-      ? "Admin account connected. Seller and administration modules will be activated after schema validation."
-      : "Seller area will be activated after Firestore schema validation."
-  );
+fillStaticSelects();applyLanguage();loadStores();loadOffers();
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("Service worker registration failed",e)));
 }
-
-$("#sellerBtn")?.addEventListener("click", openSellerArea);
-$("#sellerBannerBtn")?.addEventListener("click", openSellerArea);
-
-// =====================================================
-// 13. INITIALIZATION
-// =====================================================
-
-async function initializeMarketplace() {
-  applyLanguage(currentLanguage, false);
-  await loadStores(true);
-  await loadProducts(true);
-}
-
-initializeMarketplace();
