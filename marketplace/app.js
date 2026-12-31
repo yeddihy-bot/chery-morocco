@@ -47,6 +47,41 @@ function safeHttps(v){
  return s.length>=12&&s.length<=500&&/^https:\/\/[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?:\/[A-Za-z0-9._~:/?#@!$&()*+,;=%-]*)?$/.test(s);
 }
 function slugify(s){return norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,120)||"store";}
+function updateAccountStatus(){
+  const area = $("#accountStatus");
+  const name = $("#accountName");
+  const email = $("#accountEmail");
+  const photo = $("#accountPhoto");
+  const connected = $("#accountConnected");
+
+  if(!area || !name || !email || !photo || !connected) return;
+
+  if(!user){
+    area.hidden = true;
+    area.style.display = "none";
+    return;
+  }
+
+  area.hidden = false;
+  area.style.display = "flex";
+
+  name.textContent = user.displayName || "CHERY MOROCCO";
+  email.textContent = user.email || "";
+
+  connected.textContent = lang === "ar"
+    ? "● متصل الآن"
+    : lang === "fr"
+      ? "● Connecté"
+      : "● Connected";
+
+  if(user.photoURL && user.photoURL.startsWith("https://")){
+    photo.src = user.photoURL;
+    photo.hidden = false;
+  }else{
+    photo.hidden = true;
+    photo.removeAttribute("src");
+  }
+}
 function applyLanguage(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
  $("#language").value=lang;
@@ -54,6 +89,7 @@ function applyLanguage(){
  $$("[data-i18n-placeholder]").forEach(el=>el.placeholder=tr(el.dataset.i18nPlaceholder));
  $("#loginBtn").textContent=user?tr("logout"):tr("login");
  fillStaticSelects(); syncStoreSubmitLabel(); renderProducts(); renderStores();
+  updateAccountStatus();
 }
 function syncStoreSubmitLabel(){
  const button=$("#storeForm button[type=submit]");
@@ -299,15 +335,25 @@ async function adminAction(action,id){
  }catch(e){console.error(e);notify(tr("failed")+e.message);}
 }
 onAuthStateChanged(auth,async u=>{
- user=u;isAdmin=false;myStore=null;
- if(u){
-  try{await ensureProfile(u);}catch(e){console.error("Profile creation failed",e);notify("User profile: "+e.message);}
-  isAdmin=await adminCheck(u);
- }
- $("#loginBtn").textContent=user?tr("logout"):tr("login");
- if(!user)hideDashboard();
+  user=u;
+  isAdmin=false;
+  myStore=null;
+
+  updateAccountStatus();
+
+  if(u){
+    try{
+      await ensureProfile(u);
+    }catch(e){
+      console.error("Profile creation failed",e);
+      notify("User profile: "+e.message);
+    }
+
+    isAdmin=await adminCheck(u);
+  }
+
+  $("#loginBtn").textContent=user?tr("logout"):tr("login");
+  updateAccountStatus();
+
+  if(!user) hideDashboard();
 });
-fillStaticSelects();applyLanguage();loadStores();loadOffers();
-if("serviceWorker" in navigator){
- window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("Service worker registration failed",e)));
-}
