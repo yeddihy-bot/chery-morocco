@@ -134,7 +134,15 @@ async function loadStores(reset=true){
   if(reset){allStores=[];storeCursor=null;}
   const snap=await getDocs(query(collection(db,"stores"),where("status","==","active"),limit(40)));
   allStores=snap.docs.map(d=>({id:d.id,...d.data()}));moreStores=false;renderStores();
- }catch(e){console.error("load stores",e);$("#storesGrid").innerHTML=`<div class="empty-state">${esc(tr("loadingError"))}</div>`;}
+}catch(e){
+ console.error("load stores",e);
+ $("#storesGrid").innerHTML=`
+ <div class="empty-state">
+ ERROR: ${esc(e.code||"")}
+ <br>
+ ${esc(e.message||"")}
+ </div>`;
+}
 }
 async function loadOffers(){
  try{
