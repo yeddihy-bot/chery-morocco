@@ -188,6 +188,8 @@ $("#storeForm").addEventListener("submit",async e=>{
    myStore={...myStore,...editable,updatedAt:now};
    notify(tr("saved"));
   }else{
+    console.log("STORE DATA:", data);
+console.log("USER UID:", user.uid);
    await setDoc(doc(db,"stores",user.uid),data);
    myStore={id:user.uid,...data};
    notify(tr("storeCreated"));
