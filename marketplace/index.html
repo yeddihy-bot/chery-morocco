@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#18232f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="description" content="CHERY MOROCCO Marketplace - قطع غيار وإكسسوارات شيري بالمغرب">
+  <title>CHERY MOROCCO | Marketplace</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#home" aria-label="CHERY MOROCCO">
+    <span class="brand-mark">C</span><span><b>CHERY</b><small>MOROCCO MARKETPLACE</small></span>
+  </a>
+  <nav class="main-nav">
+    <a href="#products" data-i18n="navProducts">المنتجات</a>
+    <a href="#stores" data-i18n="navStores">المتاجر</a>
+    <a href="#seller" data-i18n="navSell">بيع معنا</a>
+  </nav>
+  <div class="header-actions">
+    <select id="language" aria-label="Language">
+      <option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option>
+    </select>
+    <button id="loginBtn" class="btn btn-dark">تسجيل الدخول</button>
+  </div>
+</header>
+
+<main id="home">
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow" data-i18n="eyebrow">منصة مستقلة لمجتمع شيري بالمغرب</span>
+      <h1 data-i18n="heroTitle">كل ما تحتاجه لسيارتك شيري، في مكان واحد</h1>
+      <p data-i18n="heroText">اكتشف قطع الغيار والإكسسوارات، وتواصل مباشرة مع الموردين في مدينتك.</p>
+      <a href="#products" class="btn btn-primary" data-i18n="browse">اكتشف المنتجات</a>
+    </div>
+    <div class="hero-art"><div class="hero-ring"></div><div class="hero-car">CHERY</div><span>PARTS • ACCESSORIES</span></div>
+  </section>
+
+  <section class="search-panel" aria-label="Search">
+    <input id="searchInput" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="ابحث باسم القطعة أو رقم OEM...">
+    <select id="modelFilter"><option value="">كل الموديلات</option></select>
+    <select id="cityFilter"><option value="">كل المدن</option></select>
+    <button id="searchBtn" class="btn btn-primary" data-i18n="search">بحث</button>
+  </section>
+
+  <section class="section" id="products">
+    <div class="section-heading"><div><span class="eyebrow" data-i18n="market">السوق</span><h2 data-i18n="latestProducts">أحدث المنتجات</h2></div></div>
+    <div id="productsGrid" class="products-grid"><div class="empty-state">...</div></div>
+    <div id="loadMoreOffersWrap" class="center hidden"><button id="loadMoreOffersBtn" class="btn btn-outline" data-i18n="loadMore">عرض المزيد</button></div>
+  </section>
+
+  <section class="section section-muted" id="stores">
+    <div class="section-heading"><div><span class="eyebrow" data-i18n="network">شبكة الموردين</span><h2 data-i18n="partnerStores">متاجر الموردين</h2></div></div>
+    <div id="storesGrid" class="stores-grid"><div class="empty-state">...</div></div>
+    <div id="loadMoreStoresWrap" class="center hidden"><button id="loadMoreStoresBtn" class="btn btn-outline" data-i18n="loadMore">عرض المزيد</button></div>
+  </section>
+
+  <section class="section hidden" id="storeDetailSection">
+    <div class="section-heading">
+      <div><span class="eyebrow" data-i18n="storeProducts">Store products</span><h2 id="storeDetailName"></h2><p id="storeDetailInfo" class="muted"></p></div>
+      <button id="backToStores" type="button" class="btn btn-outline" data-i18n="backToStores">Back to stores</button>
+    </div>
+    <div id="storeDetailGrid" class="products-grid"></div>
+  </section>
+
+  <section class="seller-banner" id="seller">
+    <div><span class="eyebrow" data-i18n="sellerZone">فضاء الموردين</span><h2 data-i18n="sellerTitle">عندك متجر أو كتبيع قطع شيري؟</h2><p data-i18n="sellerText">أنشئ متجرك مجاناً، أضف منتجاتك وتواصل مباشرة مع الزبائن.</p></div>
+    <button id="sellerBtn" class="btn btn-light" data-i18n="openSeller">افتح فضاء المورد</button>
+  </section>
+
+  <section id="accountArea" class="section dashboard hidden">
+    <div class="section-heading"><div><span class="eyebrow" data-i18n="privateSpace">فضاؤك الخاص</span><h2 id="dashboardTitle">فضاء المورد</h2></div><button id="closeDashboard" class="btn btn-outline" data-i18n="close">إغلاق</button></div>
+    <div id="accountMessage" class="notice hidden"></div>
+
+    <div id="storeSetup" class="panel hidden">
+      <h3 data-i18n="createStore">إنشاء المتجر</h3>
+      <form id="storeForm" class="form-grid">
+        <label><span data-i18n="storeName">اسم المتجر</span><input name="name" required minlength="2" maxlength="100"></label>
+        <label><span data-i18n="city">المدينة</span><select name="city" class="city-options" required></select></label>
+        <label><span data-i18n="address">العنوان</span><input name="address" required maxlength="200"></label>
+        <label><span data-i18n="phone">الهاتف</span><input name="phone" required inputmode="tel"></label>
+        <label><span data-i18n="whatsapp">واتساب</span><input name="whatsapp" required inputmode="tel"></label>
+        <label><span data-i18n="specialty">التخصص</span><select name="specialty" required><option value="new_parts" data-i18n="newParts">قطع جديدة</option><option value="used_scrap" data-i18n="usedParts">قطع مستعملة / تشليح</option><option value="accessories" data-i18n="accessories">إكسسوارات</option><option value="mechanic" data-i18n="mechanic">ميكانيك</option></select></label>
+        <label class="wide"><span data-i18n="description">وصف المتجر</span><textarea name="description" maxlength="500"></textarea></label>
+        <label><span data-i18n="logoUrl">رابط صورة المتجر (اختياري HTTPS)</span><input name="logo" type="url" placeholder="https://..."></label>
+        <label><span data-i18n="coveredModels">الموديلات التي تغطيها</span><select name="coveredModels" id="coveredModels" multiple></select></label>
+        <label class="check-line"><input name="deliveryMorocco" type="checkbox"><span data-i18n="delivery">التوصيل لجميع مدن المغرب</span></label>
+        <div class="wide"><button class="btn btn-primary" type="submit" data-i18n="saveStore">إنشاء المتجر</button></div>
+      </form>
+    </div>
+
+    <div id="sellerWorkspace" class="hidden">
+      <div class="workspace-top"><div><h3 id="myStoreName"></h3><p id="myStoreStatus" class="muted"></p></div><button id="editStoreBtn" class="btn btn-outline" data-i18n="editStore">تعديل بيانات المتجر</button></div>
+      <div class="panel">
+        <h3 id="offerFormTitle" data-i18n="addProduct">إضافة منتج</h3>
+        <form id="offerForm" class="form-grid">
+          <input type="hidden" name="offerId">
+          <label><span data-i18n="titleAr">اسم المنتج بالعربية</span><input name="titleAr" maxlength="120"></label>
+          <label><span data-i18n="titleFr">Nom du produit (français)</span><input name="titleFr" maxlength="120"></label>
+          <label><span data-i18n="oem">رقم OEM / المرجع</span><input name="oem" maxlength="80"></label>
+          <label><span data-i18n="category">الفئة</span><select name="category" required><option value="Freinage">Freinage</option><option value="Filtration">Filtration</option><option value="Carrosserie">Carrosserie</option><option value="Éclairage">Éclairage</option><option value="Moteur">Moteur</option><option value="Suspension">Suspension</option><option value="Électricité">Électricité</option><option value="Accessoires">Accessoires</option><option value="Autres">Autres</option></select></label>
+          <label><span data-i18n="models">موديلات شيري</span><select name="models" id="offerModels" multiple required></select></label>
+          <label><span data-i18n="price">الثمن (درهم)</span><input name="priceMad" type="number" min="0" max="500000" step="0.01"></label>
+          <label class="check-line"><input name="priceOnRequest" type="checkbox"><span data-i18n="priceOnRequest">الثمن عند الطلب</span></label>
+          <label><span data-i18n="condition">الحالة</span><select name="condition"><option value="origine" data-i18n="original">أصلي</option><option value="adaptable" data-i18n="aftermarket">بديل</option><option value="occasion" data-i18n="used">مستعمل</option></select></label>
+          <label><span data-i18n="availability">التوفر</span><select name="availability"><option value="in_stock" data-i18n="inStock">متوفر</option><option value="on_order" data-i18n="onOrder">حسب الطلب</option><option value="out_of_stock" data-i18n="outOfStock">غير متوفر</option></select></label>
+          <label><span data-i18n="productCity">مدينة توفر المنتج</span><select name="city" class="city-options" required></select></label>
+          <label><span data-i18n="photoUrl">رابط صورة المنتج (HTTPS)</span><input name="photoUrl" type="url" placeholder="https://..."></label>
+          <label class="wide"><span data-i18n="description">الوصف</span><textarea name="description" maxlength="600"></textarea></label>
+          <div class="wide form-actions"><button class="btn btn-primary" type="submit" data-i18n="saveProduct">حفظ المنتج</button><button id="cancelEditOffer" type="button" class="btn btn-outline hidden" data-i18n="cancel">إلغاء</button></div>
+        </form>
+      </div>
+      <div class="panel"><h3 data-i18n="myProducts">منتجاتي</h3><div id="myOffers" class="manage-list"></div></div>
+    </div>
+
+    <div id="adminWorkspace" class="hidden">
+      <h3 data-i18n="adminPanel">لوحة الإدارة</h3>
+      <div class="admin-tabs"><button data-admin-tab="offers" class="active" data-i18n="offers">المنتجات</button><button data-admin-tab="stores" data-i18n="stores">المتاجر</button><button data-admin-tab="users" data-i18n="users">المستخدمون</button><button data-admin-tab="reports" data-i18n="reports">التبليغات</button></div>
+      <div id="adminContent" class="manage-list"></div>
+    </div>
+  </section>
+</main>
+
+<footer><b>CHERY MOROCCO</b><p data-i18n="disclaimer">منصة مجتمعية مستقلة، غير تابعة رسمياً لشركة CHERY. البيع والتواصل يتمان مباشرة بين المشتري والمورد.</p></footer>
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
